@@ -121,7 +121,7 @@
     <header class="h-18 border-b border-slate-200 bg-white px-8 flex items-center justify-between no-print z-20 shadow-sm">
       <div class="flex items-center gap-3.5">
         <span class="text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 px-3.5 py-1.5 rounded-full border border-blue-200">LIVE 實戰排課中樞</span>
-        <h2 class="text-xl font-black text-slate-900">115 學年度 • 本週課程與教學日報範例</h2>
+        <h2 class="text-xl font-black text-slate-900">115 學年度 • 今日教學中控中心</h2>
       </div>
       <div class="flex items-center gap-3">
         <button onclick="toggleGlobalFullscreen()" class="flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-700 rounded-xl border border-slate-200 transition-all shadow-sm">
@@ -168,162 +168,24 @@
         <p id="currentWeekNote" class="text-xs text-slate-400 font-medium">依第1週起始日 2026-08-24 推算40週課程地圖；實際授課主題以晨間簡報為準，週次不同可手動切換。</p>
       </div>
 
-      <!-- Weather & Environment Card -->
-      <div class="bg-white border border-slate-200 p-6 rounded-3xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
-        <div class="space-y-1.5">
-          <div class="flex items-center gap-2.5">
-            <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-black text-xs border border-blue-200">🌤️ 桃園市八德區氣象判定（範例）</span>
-            <span class="text-sm text-slate-500 font-bold">範例日期：2026-08-27（星期四）• 全日 5 節課</span>
-          </div>
-          <p class="text-sm text-slate-700 font-medium">多雲時晴，氣溫 26°C ~ 33°C，降雨機率 10%，紫外線指數 8 (過量級)。上午操場外圈跑道；下午視地表熱度移至風雨穿堂或背光陰涼處實施。</p>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-          <a href="games-4team.html" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-black text-sm rounded-2xl shadow-md shadow-rose-500/20 flex items-center gap-2 active:scale-95 transition-all">
-            <i data-lucide="flame" class="w-4 h-4"></i><span>開啟 4組神獸爭霸</span>
-          </a>
-          <a href="games-2team.html" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm rounded-2xl shadow-md shadow-amber-500/20 flex items-center gap-2 active:scale-95 transition-all">
-            <i data-lucide="swords" class="w-4 h-4"></i><span>開啟 2組雙塔拔河</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 2-Column Core Layout -->
+      <!-- Today Lesson Content -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <!-- Left 7/12: Differentiated 6-Stage Lesson Plans -->
         <div class="lg:col-span-7 space-y-8">
-          
-          <!-- Grade 2 Plan (Morning) -->
-          <div class="bg-white border-2 border-emerald-500/30 rounded-3xl p-7 space-y-6 shadow-md">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div class="bg-white border-2 border-emerald-500/30 rounded-3xl p-7 space-y-5 shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-black text-xs border border-emerald-200">上午 3 節 • 低年級專屬</span>
-                <h3 class="text-xl font-black text-slate-900 mt-1.5">🧒 二年級：【小飛機與小貓咪 • 身體空間感知與趣味走跑走停】</h3>
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-black text-xs border border-emerald-200">今日教學內容</span>
+                <h3 id="todayLessonTitle" class="text-xl font-black text-slate-900 mt-2">今日教案載入中…</h3>
+                <p id="todayLessonMeta" class="text-sm text-slate-500 font-bold mt-1">依今日課表與課程輪替自動顯示</p>
               </div>
-              <span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">授課班級：209, 207, 201</span>
-            </div>
-
-            <div class="p-4 bg-emerald-50/60 rounded-2xl border border-emerald-100 text-sm text-emerald-950 font-medium">
-              <strong>🗣️ 教學引導口訣：</strong>『跑時像小飛機張開翅膀，停下像小貓咪腳步輕輕，膝蓋彎彎不跌倒！』
-            </div>
-
-            <!-- 6 Stages for Grade 2 -->
-            <div class="space-y-3">
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-blue-700">
-                  <span>【階段 1 • 00~05分】常規安檢與特務集結</span>
-                  <span class="bg-blue-100 px-2 py-0.5 rounded text-blue-800">常規</span>
-                </div>
-                <p class="text-sm text-slate-700">四列橫隊，教導「前後一手臂、左右一拳頭」排面間距，同儕互檢鞋帶是否確實綁成「雙結」。</p>
-              </div>
-
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-emerald-700">
-                  <span>【階段 2 • 05~12分】小動物動態暖身與紅綠燈反應</span>
-                  <span class="bg-emerald-100 px-2 py-0.5 rounded text-emerald-800">熱身</span>
-                </div>
-                <p class="text-sm text-slate-700">長頸鹿抬頭、老鷹拍翅、袋鼠跳躍。紅綠燈遊戲：喊「綠燈」慢跑、「紅燈」立即定格單腳站立 3 秒。</p>
-              </div>
-
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-amber-700">
-                  <span>【階段 3 • 12~20分】小飛機走跑急停制動分解操練</span>
-                  <span class="bg-amber-100 px-2 py-0.5 rounded text-amber-800">技能操練</span>
-                </div>
-                <p class="text-sm text-slate-700">分成 4 排縱隊，慢跑至 8 公尺角標聽哨音「嗶！」急停下蹲，膝蓋微彎吸收衝力，單腳站立 2 秒。</p>
-              </div>
-
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-indigo-700">
-                  <span>【階段 4 • 20~28分】進階同儕雙人同步走停練習</span>
-                  <span class="bg-indigo-100 px-2 py-0.5 rounded text-indigo-800">同儕合作</span>
-                </div>
-                <p class="text-sm text-slate-700">兩人一組牽手慢跑，聽哨音同時煞車急停且保持不鬆手，訓練雙人節奏感知與空間避障。</p>
-              </div>
-
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-purple-700">
-                  <span>【階段 5 • 28~35分】大螢幕應用挑戰：小動物森林歸巢戰</span>
-                  <span class="bg-purple-100 px-2 py-0.5 rounded text-purple-800">大螢幕對決</span>
-                </div>
-                <p class="text-sm text-slate-700">中央自由模仿動物 ➔ 老師喊「天黑回家」衝回四色小窩全員蹲下閉嘴巴 ➔ 獲勝組拍擊大螢幕神獸進化！</p>
-              </div>
-
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-rose-700">
-                  <span>【階段 6 • 35~40分】身心緩和、常規提問與下課禮儀</span>
-                  <span class="bg-rose-100 px-2 py-0.5 rounded text-rose-800">緩和收操</span>
-                </div>
-                <p class="text-sm text-slate-700">深呼吸手臂伸展、抽問「運動前鞋帶要打什麼結？」、公差清點歸還角標、向老師行禮下課。</p>
+              <div class="flex gap-2">
+                <a href="games-4team.html" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-black text-center">4組爭霸</a>
+                <a href="games-2team.html" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-sm font-black text-center">2組對抗</a>
               </div>
             </div>
+            <div id="todayLessonCards" class="space-y-4"></div>
+            <p class="text-xs text-slate-400 font-medium">天氣、空氣品質、學校活動與臨時調整以晨間簡報為準；雨天改用室內靜態活動與觸屏遊戲。</p>
           </div>
-
-          <!-- Grade 3 Plan (Afternoon) -->
-          <div class="bg-white border-2 border-blue-500/30 rounded-3xl p-7 space-y-6 shadow-md">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-black text-xs border border-blue-200">下午 2 節 • 中年級專屬</span>
-                <h3 class="text-xl font-black text-slate-900 mt-1.5">👦 三年級：【敏捷制動與 15 米折返衝刺 • 四大陣地突擊戰】</h3>
-              </div>
-              <span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">授課班級：304, 306</span>
-            </div>
-
-            <div class="p-4 bg-blue-50/60 rounded-2xl border border-blue-100 text-sm text-blue-950 font-medium">
-              <strong>🗣️ 教學引導口訣：</strong>『快跑前傾、急停降重心、腳尖著地當彈簧！』
-            </div>
-
-            <!-- 6 Stages for Grade 3 -->
-            <div class="space-y-3">
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-blue-700">
-                  <span>【階段 1 • 00~05分】常規安檢與隊長集合</span>
-                  <span class="bg-blue-100 px-2 py-0.5 rounded text-blue-800">常規</span>
-                </div>
-                <p class="text-sm text-slate-700">四列橫隊快速對齊，落實「鞋帶雙結 ＆ 口袋掏空」安檢，確認身體健康狀態。</p>
-              </div>
-
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-emerald-700">
-                  <span>【階段 2 • 05~12分】哨音密碼動態神經熱身</span>
-                  <span class="bg-emerald-100 px-2 py-0.5 rounded text-emerald-800">熱身</span>
-                </div>
-                <p class="text-sm text-slate-700">慢跑聽哨音：短哨1聲(單腳站立閉鏈平衡3秒)、短哨2聲(3秒內4人抱團)、長哨1聲(高抬腿衝刺)。</p>
-              </div>
-
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-amber-700">
-                  <span>【階段 3 • 12~20分】15 米折返衝刺與前腳掌煞車操練</span>
-                  <span class="bg-amber-100 px-2 py-0.5 rounded text-amber-800">技能操練</span>
-                </div>
-                <p class="text-sm text-slate-700">4 排排頭全力衝刺 15 米折返角標，手觸角標頂部，練習低重心前腳掌側推變向，直線減速回隊擊掌。</p>
-              </div>
-
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-indigo-700">
-                  <span>【階段 4 • 20~28分】多向障礙穿梭與連動接力</span>
-                  <span class="bg-indigo-100 px-2 py-0.5 rounded text-indigo-800">進階演練</span>
-                </div>
-                <p class="text-sm text-slate-700">設置 S 型角標障礙，分組進行連續變向敏捷穿梭，回程直線衝刺並保持安全煞車線。</p>
-              </div>
-
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-purple-700">
-                  <span>【階段 5 • 28~35分】大螢幕數位競技：四大陣地敏捷突擊戰</span>
-                  <span class="bg-purple-100 px-2 py-0.5 rounded text-purple-800">大螢幕對決</span>
-                </div>
-                <p class="text-sm text-slate-700">中央開合跳蓄能 ➔ 突發「交換陣地」指令 5 秒衝入陣地全員牽手蹲下 ➔ 拍擊大螢幕發射重砲或注入神獸能量！</p>
-              </div>
-
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-xs font-black text-rose-700">
-                  <span>【階段 6 • 35~40分】下肢伸展放鬆、提問檢核與下課</span>
-                  <span class="bg-rose-100 px-2 py-0.5 rounded text-rose-800">緩和收操</span>
-                </div>
-                <p class="text-sm text-slate-700">大腿股四頭肌與小腿腓腸肌靜態伸展、抽問「衝刺過終點線如何安全減速？」、宣布表現優異組、下課禮儀。</p>
-              </div>
-            </div>
-          </div>
-
         </div>
 
         <!-- Right 5/12: Post-Class Reflection & Weekly Score Tracker -->
@@ -341,17 +203,17 @@
             <div class="space-y-4 text-sm">
               <div>
                 <label class="font-black text-slate-700 block mb-1.5">🌟 今日課堂亮點 / 學生表現：</label>
-                <textarea id="refHighlight" rows="2" oninput="saveReflectionToStorage()" placeholder="例：201班鞋帶全員打雙結；304班15米折返煞車動作標準..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"></textarea>
+                <textarea id="refHighlight" rows="2" oninput="saveReflectionToStorage()" placeholder="記錄今天哪個班、哪個動作表現最好..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"></textarea>
               </div>
 
               <div>
                 <label class="font-black text-slate-700 block mb-1.5">⚠️ 發現之教學卡點 / 動作困難：</label>
-                <textarea id="refBottleneck" rows="2" oninput="saveReflectionToStorage()" placeholder="例：低年級少數學生急停時雙腳打直；午後氣溫偏高需增加補水..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"></textarea>
+                <textarea id="refBottleneck" rows="2" oninput="saveReflectionToStorage()" placeholder="記錄今天卡住的地方與原因..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"></textarea>
               </div>
 
               <div>
                 <label class="font-black text-slate-700 block mb-1.5">💡 教學者調整建議 / 下次改進：</label>
-                <textarea id="refSuggestion" rows="2" oninput="saveReflectionToStorage()" placeholder="例：下次在角標前 1 米劃設白色煞車線；增加雙人互助時間..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"></textarea>
+                <textarea id="refSuggestion" rows="2" oninput="saveReflectionToStorage()" placeholder="下次要怎麼調整..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"></textarea>
               </div>
 
               <button onclick="copyFullReflectionDoc()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 active:scale-95 transition-all">
@@ -373,7 +235,7 @@
           <!-- Today's 5 Questions -->
           <div class="bg-white border border-slate-200 rounded-3xl p-7 space-y-4 shadow-sm">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span class="text-sm font-black text-slate-900 flex items-center gap-2"><i data-lucide="help-circle" class="w-5 h-5 text-purple-600"></i> 今日 5 題跨領域提問庫</span>
+              <span class="text-sm font-black text-slate-900 flex items-center gap-2"><i data-lucide="help-circle" class="w-5 h-5 text-purple-600"></i> 課堂提問庫</span>
               <a href="games-quiz.html" class="text-xs font-bold text-purple-600 hover:underline">🎲 進入大螢幕出題機</a>
             </div>
             <div class="space-y-2 text-xs">
@@ -546,6 +408,69 @@
       }).join('');
     }
 
+
+    const LESSON_DETAILS = {
+      'G2-O1': {content:'滾球對準、胸前拋球、上手擲球', equipment:'軟球每2人1顆、呼拉圈、三角錐、沙包', safety:'兩人一組；投擲方向統一，聽哨才撿球', indoor:'坐姿滾球王、沙包擲準入籃'},
+      'G2-O2': {content:'兩人傳接球、用腳控球、踢球與停球', equipment:'軟球約15顆、三角錐12個、哨子', safety:'傳球先滾地再離地；踢球區與等待區分開', indoor:'對牆輕拋接、兩人近距離滾傳'},
+      'G2-O3': {content:'繞物跑、直線加速、雙腳跳、單腳跳與跨跳', equipment:'三角錐、跳格或繩梯、呼拉圈', safety:'一人一跑道；跑完走外側回來，不逆向', indoor:'原地節奏跳、坐姿伸展與反應遊戲'},
+      'G2-O4': {content:'反手擲飛盤、踩石過溪平衡練習', equipment:'軟飛盤、平衡墊或地墊磚', safety:'擲盤同方向；平衡區一次一人', indoor:'軟飛盤標的、走線平衡'},
+      'G2-O5': {content:'繩索伸展、抓握支撐、懸垂體驗', equipment:'跳繩、固定繩索或單槓、墊子', safety:'懸垂下方放墊；老師站保護位置', indoor:'墊上平衡支撐、搖籃式前導'},
+      'G2-O6': {content:'無繩跳、雙腳跳繩、單腳跳繩', equipment:'跳繩一人一條', safety:'間隔一臂半；先分解動作再連續跳', indoor:'無繩節奏跳、地上繩格跳躍'},
+      'G2-O7': {content:'反應、急停、低身閃躲遊戲', equipment:'背心、三角錐、軟球', safety:'閃躲不推擠；用軟球或影子追逐，不抓人', indoor:'指揮官說、鏡子遊戲、紅綠燈原地版'},
+      'G2-O8': {content:'模仿律動、圍圓移動、合作造型', equipment:'音響與音樂', safety:'陰涼處進行；動作模仿不評美醜', indoor:'音樂凍結律動、圍圓律動'},
+      'G2-O9': {content:'跑、跳、投、平衡四站體適能闖關', equipment:'三角錐、繩、沙包、墊子', safety:'每站計時輪替；記錄完成，不比名次', indoor:'室內體適能站、坐姿體前彎與核心練習'},
+      'G2-O10': {content:'傳棒方法、直線接力遊戲', equipment:'接力棒、三角錐', safety:'不搶跑；交棒區慢速確實交接', indoor:'原地傳接反應、坐姿伸展'},
+      'G3-O1': {content:'手掌或持拍擊球過繩、連續對擊', equipment:'低網或長繩、軟球或羽球拍加軟羽球', safety:'一場4人；擊球不過度大力', indoor:'氣球羽球、對牆擊球'},
+      'G3-O2': {content:'滾、拋、擲的距離與準度挑戰、樂樂棒入門投打', equipment:'沙包約12個、軟球約15顆、樂樂棒組、三角錐、哨子', safety:'打擊區管制，聽令才揮棒；投擲方向統一', indoor:'紙球投籃合作賽、坐姿標的投擲'},
+      'G3-O3': {content:'一跳一迴旋、兩跳一迴旋、連續跳計次', equipment:'跳繩一人一條', safety:'間隔拉大；計次不淘汰，挑戰自己紀錄', indoor:'無繩節奏跳、花式腳步'},
+      'G3-O4': {content:'反手擲盤、不同高度接盤、移動接盤', equipment:'軟飛盤每2人1個', safety:'同向投擲；接盤用雙手夾接或盤式接', indoor:'軟飛盤對牆標的、短距離走動對擲'},
+      'G3-O5': {content:'暖身伸展、擺臂、站立式起跑、60公尺跑', equipment:'三角錐、哨子、碼錶', safety:'分道起跑；終點留緩衝區', indoor:'起跑姿勢分解、原地擺臂與伸展'},
+      'G3-O6': {content:'傳接棒、過彎身體傾斜、小組接力', equipment:'接力棒、三角錐', safety:'交棒區規則先講；不丟棒', indoor:'原地傳接棒反應、坐姿核心練習'},
+      'G3-O7': {content:'外場與內場規則、傳接閃躲、簡易戰術', equipment:'軟式躲避球', safety:'只打腰部以下或依校規；不用力砸頭', indoor:'反應閃躲原地版、運動安全討論'},
+      'G3-O8': {content:'盤球、踢停、傳球與3對3小比賽', equipment:'足球、背心、三角錐球門', safety:'不鏟球；守門區保持安全距離', indoor:'足球規則問答、坐姿控球模擬'},
+      'G3-O9': {content:'立定跳遠、橡皮筋跳高前導、低欄跨越', equipment:'沙坑或墊子、橡皮筋、低欄', safety:'落地屈膝；一人完全落地才換下一人', indoor:'墊上支撐、平衡與簡易瑜伽'},
+      'G3-O10': {content:'團體耐力跑走、體適能闖關與紀錄', equipment:'三角錐、紀錄表、碼錶', safety:'跑走交替；不舒服可降速並告知老師', indoor:'室內體適能闖關、柔軟度練習'}
+    };
+
+    function lessonCard(gradeLabel, theme, classNames) {
+      const code = (theme.match(/G[23]-O\d+/) || [])[0];
+      const detail = LESSON_DETAILS[code];
+      const title = escapeHtml(theme);
+      const classesText = classNames.length ? `今日班級：${classNames.join('、')}` : '今日沒有這個年級的課';
+      if (!detail) {
+        return `<div class="bg-slate-50 rounded-2xl p-5 border border-slate-200"><div class="font-black text-slate-900">${gradeLabel}：${title}</div><div class="text-sm text-slate-500 font-bold mt-1">${classesText}</div><p class="text-sm text-slate-700 mt-3">依學校行事曆與晨間簡報安排。</p></div>`;
+      }
+      return `<div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+        <div><div class="font-black text-slate-900">${gradeLabel}：${title}</div><div class="text-sm text-slate-500 font-bold mt-1">${classesText}</div></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+          <div><span class="font-black text-slate-500">主要內容</span><div class="font-bold text-slate-800 mt-1">${escapeHtml(detail.content)}</div></div>
+          <div><span class="font-black text-slate-500">器材</span><div class="font-bold text-slate-800 mt-1">${escapeHtml(detail.equipment)}</div></div>
+          <div><span class="font-black text-slate-500">安全重點</span><div class="font-bold text-slate-800 mt-1">${escapeHtml(detail.safety)}</div></div>
+          <div><span class="font-black text-slate-500">雨天室內</span><div class="font-bold text-slate-800 mt-1">${escapeHtml(detail.indoor)}</div></div>
+        </div>
+        <div class="text-xs font-bold text-slate-500">40分鐘節奏：暖身5分 → 示範與練習15分 → 遊戲或應用15分 → 收操5分；另備延伸活動，避免課程提早結束。</div>
+      </div>`;
+    }
+
+    function renderTodayLessons() {
+      const title = document.getElementById('todayLessonTitle');
+      const meta = document.getElementById('todayLessonMeta');
+      const container = document.getElementById('todayLessonCards');
+      if (!title || !meta || !container) return;
+      const now = new Date();
+      const monday = mondayOf(now);
+      const mondayText = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+      const rotation = ROTATION.find(item => item[0] === mondayText);
+      const classesToday = TIMETABLE[now.getDay()] || [];
+      const g2Classes = classesToday.filter(item => item[2].startsWith('2')).map(item => item[2]);
+      const g3Classes = classesToday.filter(item => item[2].startsWith('3')).map(item => item[2]);
+      title.textContent = classesToday.length ? `今天共 ${classesToday.length} 節體育課` : '今天沒有排定體育課';
+      meta.textContent = rotation ? `本週輪替：二年級 ${rotation[1]}｜三年級 ${rotation[2]}` : '本週不在目前課程輪替表內，請以晨間簡報為準。';
+      container.innerHTML = rotation
+        ? lessonCard('二年級', rotation[1], g2Classes) + lessonCard('三年級', rotation[2], g3Classes)
+        : '<div class="bg-slate-50 rounded-2xl p-5 font-bold text-slate-600">請依晨間簡報與學校行事曆安排今日課程。</div>';
+    }
+
     const classes = ['201', '207', '209', '302', '303', '304', '305', '306', '307', '308'];
     let scoreStatus = {};
 
@@ -598,7 +523,15 @@
       const h = document.getElementById('refHighlight').value || '未填寫';
       const b = document.getElementById('refBottleneck').value || '未填寫';
       const s = document.getElementById('refSuggestion').value || '未填寫';
-      const text = `【體育教學日報與反思記錄】\n日期：2026-08-27（星期四）• 第1週（範例）\n授課班級：二年級 (209, 207, 201) ＆ 三年級 (304, 306)\n教學主題：身體空間感知 ＆ 敏捷制動折返對抗\n\n一、 課堂亮點與學生表現：\n${h}\n\n二、 教學卡點與動作困難：\n${b}\n\n三、 教學者建議與下週改進：\n${s}`;
+      const now = new Date();
+      const weekdayNames = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+      const dateText = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const monday = mondayOf(now);
+      const mondayText = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+      const rotation = ROTATION.find(item => item[0] === mondayText);
+      const classesToday = (TIMETABLE[now.getDay()] || []).map(item => item[2]).join('、') || '無排課';
+      const themeText = rotation ? `二年級 ${rotation[1]}；三年級 ${rotation[2]}` : '依晨間簡報';
+      const text = `【體育教學日報與反思記錄】\n日期：${dateText}（${weekdayNames[now.getDay()]}）\n授課班級：${classesToday}\n教學主題：${themeText}\n\n一、課堂亮點與學生表現：\n${h}\n\n二、教學卡點與動作困難：\n${b}\n\n三、教學者建議與下次改進：\n${s}`;
       navigator.clipboard.writeText(text).then(() => alert('📋 已成功複製完整日報反思文字！'));
     }
 
@@ -607,10 +540,12 @@
       renderScoreChecklist();
       loadCurrentWeek();
       renderTodayControl();
+      renderTodayLessons();
       lucide.createIcons();
     });
     loadCurrentWeek();
     renderTodayControl();
+    renderTodayLessons();
   </script>
 </body>
 </html>
