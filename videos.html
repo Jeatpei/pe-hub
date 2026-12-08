@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>體育影音教學庫 • 全能體育王</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@latest"></script><script src="data/pe-data.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -15,7 +15,7 @@
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
-</head>
+<style>@media(max-width:768px){body{flex-direction:column!important;height:auto!important;min-height:100vh;overflow-x:hidden!important;overflow-y:auto!important}aside{width:100%!important}aside nav{display:flex!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;padding-bottom:.75rem}aside nav a{flex:0 0 auto;white-space:nowrap}main{width:100%;min-height:0;overflow:visible!important}main header{height:auto!important;padding:1rem!important;flex-wrap:wrap;gap:.75rem}#viewport{overflow:visible!important;padding:1rem!important}input,select,textarea{max-width:100%}}</style></head>
 <body class="flex h-screen overflow-hidden">
   
   <aside class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 no-print z-30">
@@ -51,6 +51,7 @@
           <i data-lucide="help-circle" class="w-4 h-4"></i>
           <span>🎲 大螢幕出題機 (遊戲)</span>
         </a>
+        <a href="tools.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold"><span>🧰 課堂工具（計時／點名／分組／測驗）</span></a>
         
         <a href="lesson-wizard.html" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all text-slate-400 hover:bg-slate-800/80 hover:text-slate-200 border-l-4 border-transparent font-bold">
           <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -112,7 +113,7 @@
     <header class="h-16 border-b border-slate-800 bg-slate-900/60 backdrop-blur px-8 flex items-center justify-between no-print z-20">
       <div class="flex items-center gap-3">
         <span class="text-xs font-black uppercase tracking-wider bg-purple-500/10 text-purple-400 px-3 py-1 rounded-full border border-purple-500/20">影音資料庫</span>
-        <h2 class="text-lg font-black text-white">體育教學動作示範與規則解說影片庫</h2>
+        <h2 class="text-lg font-black text-white">查證影片庫（勵志／挑戰／跟著做）</h2>
       </div>
       <div class="flex items-center gap-3">
         <button onclick="toggleGlobalFullscreen()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg border border-slate-700 flex items-center gap-1">
@@ -122,204 +123,8 @@
     </header>
 
     <div class="flex-1 overflow-y-auto p-6 space-y-6" id="viewport">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">戶外專項球類</span>
-        <span class="text-xs font-bold text-slate-400">手球專項</span>
-      </div>
-      <h3 class="text-base font-black text-white">手球三秒三步進攻與傳球基本動作教學</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">示範手球持球三秒限制、三步上籃起跳射門步法（左-右-左起跳）與單手肩上傳接球。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=國小手球三步上籃起跳射門教學" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">戶外專項球類</span>
-        <span class="text-xs font-bold text-slate-400">手球規則</span>
-      </div>
-      <h3 class="text-base font-black text-white">手球防守封阻步伐與犯規判罰規則</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">正面軀幹阻擋、雙臂張開封阻傳球角度，以及禁區6公尺線守門員專屬規則解說。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=手球防守步伐與裁判判罰規則" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">戶外專項球類</span>
-        <span class="text-xs font-bold text-slate-400">籃球專項</span>
-      </div>
-      <h3 class="text-base font-black text-white">國小籃球低手控球與變向運球教學</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">手指肉墊按壓控球、低手護球變向、前腳掌煞車與折返跑運球技巧。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=國小籃球基本運球與換手變向教學" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">戶外專項球類</span>
-        <span class="text-xs font-bold text-slate-400">足球專項</span>
-      </div>
-      <h3 class="text-base font-black text-white">足球腳內側推傳與踩球急停動作示範</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">支撐腳位置、足弓內側平推發力、腳底踩停球與安全緩衝技巧。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=國小足球腳內側傳球與腳底停球教學" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">戶外專項球類</span>
-        <span class="text-xs font-bold text-slate-400">樂樂棒球</span>
-      </div>
-      <h3 class="text-base font-black text-white">樂樂棒球水平揮棒打擊與安全跑壘示範</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">雙手虎口對齊握棒、重心轉移水平貫穿擊球、甩棒安全區與跑壘踩壘要領。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=國小樂樂棒球揮棒打擊與跑壘規則教學" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">田徑與民俗體育</span>
-        <span class="text-xs font-bold text-slate-400">田徑短跑</span>
-      </div>
-      <h3 class="text-base font-black text-white">短跑站立式起跑爆發力與擺臂步頻技巧</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">各就位預備軀幹前傾、前腳掌蹬地發力、雙臂前後擺動與終點直線減速。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=國小田徑短跑起跑與大隊接力交接棒教學" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">田徑與民俗體育</span>
-        <span class="text-xs font-bold text-slate-400">大隊接力</span>
-      </div>
-      <h3 class="text-base font-black text-white">大隊接力盲接棒傳接技術與助跑區加速</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">上挑式傳棒、接棒者手掌向下虎口張開、聽隊友口令盲接棒零失誤技巧。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=大隊接力交接棒技巧上挑式傳棒" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">田徑與民俗體育</span>
-        <span class="text-xs font-bold text-slate-400">拔河運動</span>
-      </div>
-      <h3 class="text-base font-black text-white">八人拔河運動重心後傾45度與同步蹬腿技巧</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">雙手掌心朝上握繩、軀幹後傾重心下沉、全隊一二煞同步蹬腿發力力學。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=國小拔河比賽姿勢與安全握繩教學" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">田徑與民俗體育</span>
-        <span class="text-xs font-bold text-slate-400">民俗踢毽</span>
-      </div>
-      <h3 class="text-base font-black text-white">民俗踢毽子內側盤踢與膝踢基礎教學</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">支撐腳微曲、踢球腳膝蓋外展用腳內側擊毽、連續不落地節奏控制。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=國小民俗體育踢毽子教學內側盤踢" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">田徑與民俗體育</span>
-        <span class="text-xs font-bold text-slate-400">跳繩教學</span>
-      </div>
-      <h3 class="text-base font-black text-white">國小個人跳繩與雙人團體大繩切入節奏</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">手肘貼身手腕搖繩、前腳掌著地避震、團體長繩依序切入跳躍與切出。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=國小跳繩基本動作與團體長繩教學" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">室內微空間體能</span>
-        <span class="text-xs font-bold text-slate-400">教室微體能</span>
-      </div>
-      <h3 class="text-base font-black text-white">【忍者無聲】課本登山者與水壺避震跳示範</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">普通教室內微型低噪音體能：大腿抬高碰課本、著地無聲避震跳與西卡紙滑雪。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=國小教室室內體育課活動設計" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">室內微空間體能</span>
-        <span class="text-xs font-bold text-slate-400">神經反應</span>
-      </div>
-      <h3 class="text-base font-black text-white">【特務神經】左右腦協調與史楚普抗干擾反射</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">黑板左手畫圓右手畫方、快手搶拍王、色字抗干擾大腦抑制控制訓練。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=兒童專注力與大腦反應訓練體育遊戲" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-    <div class="bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 rounded-3xl p-5 space-y-3 shadow-xl transition-all">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">室內微空間體能</span>
-        <span class="text-xs font-bold text-slate-400">團隊合作</span>
-      </div>
-      <h3 class="text-base font-black text-white">【機甲連動】人肉拉鍊與連鎖無影凳團隊合作</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">走道牽手傳遞外套、背靠背同時半蹲與同心協力起立，人數越多倍數越高。</p>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <a href="https://www.youtube.com/results?search_query=班級破冰團隊合作體育遊戲活動" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>YouTube 搜尋示範影片</span>
-        </a>
-        <span class="text-[11px] text-slate-500">課堂大螢幕投影可用</span>
-      </div>
-    </div>
-    
-      </div>
+      <p class="text-sm text-slate-300 font-bold">以下只放已查證的指定影片，依運動勵志、運動挑戰、教室跟著做分類；不再用搜尋結果充數。</p>
+      <div id="videoGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </div>
   </main>
 
@@ -356,7 +161,7 @@
       else { document.exitFullscreen().catch(() => {}); }
     }
 
-    window.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); });
+    window.addEventListener('DOMContentLoaded', () => { document.getElementById('videoGrid').innerHTML=VERIFIED_VIDEOS.map(v=>`<div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3 shadow-xl"><div class="flex justify-between gap-2"><span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">${v[1]}</span><span class="text-xs font-bold text-slate-400">${v[2]}</span></div><h3 class="text-base font-black text-white">${v[0]}</h3><p class="text-xs text-slate-300 leading-relaxed">${v[4]}</p><p class="text-xs text-amber-300 font-bold">討論：${v[5]}</p><a href="${v[3]}" target="_blank" rel="noopener" class="inline-block px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-black text-xs rounded-xl">觀看指定影片</a></div>`).join(''); lucide.createIcons(); });
   </script>
 </body>
 </html>

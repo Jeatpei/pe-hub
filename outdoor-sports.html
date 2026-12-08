@@ -15,7 +15,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
-</head>
+<style>@media(max-width:768px){body{flex-direction:column!important;height:auto!important;min-height:100vh;overflow-x:hidden!important;overflow-y:auto!important}aside{width:100%!important}aside nav{display:flex!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;padding-bottom:.75rem}aside nav a{flex:0 0 auto;white-space:nowrap}main{width:100%;min-height:0;overflow:visible!important}main header{height:auto!important;padding:1rem!important;flex-wrap:wrap;gap:.75rem}#viewport{overflow:visible!important;padding:1rem!important}input,select,textarea{max-width:100%}}</style></head>
 <body class="flex h-screen overflow-hidden">
   
   <aside class="w-68 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 no-print z-30 shadow-sm">
@@ -51,6 +51,7 @@
           <i data-lucide="help-circle" class="w-4 h-4"></i>
           <span>🎲 大螢幕隨機出題機</span>
         </a>
+        <a href="tools.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold"><span>🧰 課堂工具（計時／點名／分組／測驗）</span></a>
         
         <a href="lesson-wizard.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
           <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -107,7 +108,7 @@
     <header class="h-18 border-b border-slate-200 bg-white px-8 flex items-center justify-between no-print z-20 shadow-sm">
       <div class="flex items-center gap-3">
         <span class="text-xs font-black uppercase tracking-wider bg-orange-50 text-orange-600 px-3.5 py-1.5 rounded-full border border-orange-200">專項球類 ＆ 影音庫</span>
-        <h2 class="text-xl font-black text-slate-900">7 大戶外專項運動教學與示範影片庫</h2>
+        <h2 class="text-xl font-black text-slate-900">7 大戶外專項運動教學</h2>
       </div>
     </header>
 
@@ -117,9 +118,9 @@
     <div class="bg-white border border-slate-200 hover:border-blue-400 rounded-3xl p-7 space-y-5 shadow-sm hover:shadow-md transition-all">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <span class="text-xs font-black px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">攻防球類</span>
-        <a href="https://www.youtube.com/results?search_query=%E5%9C%8B%E5%B0%8F%E6%89%8B%E7%90%83%E6%95%99%E5%AD%B8+%E4%B8%89%E7%A7%92%E4%B8%89%E6%AD%A5" target="_blank" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
+        <a href="videos.html" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
           <i data-lucide="video" class="w-3.5 h-3.5"></i>
-          <span>YouTube 搜尋示範影片</span>
+          <span>查看查證影片庫</span>
         </a>
       </div>
       
@@ -148,9 +149,9 @@
     <div class="bg-white border border-slate-200 hover:border-blue-400 rounded-3xl p-7 space-y-5 shadow-sm hover:shadow-md transition-all">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <span class="text-xs font-black px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">運傳投射</span>
-        <a href="https://www.youtube.com/results?search_query=%E5%9C%8B%E5%B0%8F%E7%B1%83%E7%90%83%E6%95%99%E5%AD%B8+BEEF%E6%8A%95%E7%B1%83" target="_blank" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
+        <a href="videos.html" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
           <i data-lucide="video" class="w-3.5 h-3.5"></i>
-          <span>YouTube 搜尋示範影片</span>
+          <span>查看查證影片庫</span>
         </a>
       </div>
       
@@ -179,9 +180,9 @@
     <div class="bg-white border border-slate-200 hover:border-blue-400 rounded-3xl p-7 space-y-5 shadow-sm hover:shadow-md transition-all">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <span class="text-xs font-black px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">腳法控球</span>
-        <a href="https://www.youtube.com/results?search_query=%E5%9C%8B%E5%B0%8F%E8%B6%B3%E7%90%83%E6%95%99%E5%AD%B8+%E8%85%B3%E5%85%A7%E5%81%B4%E5%82%B3%E7%90%83" target="_blank" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
+        <a href="videos.html" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
           <i data-lucide="video" class="w-3.5 h-3.5"></i>
-          <span>YouTube 搜尋示範影片</span>
+          <span>查看查證影片庫</span>
         </a>
       </div>
       
@@ -210,9 +211,9 @@
     <div class="bg-white border border-slate-200 hover:border-blue-400 rounded-3xl p-7 space-y-5 shadow-sm hover:shadow-md transition-all">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <span class="text-xs font-black px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">打擊跑壘</span>
-        <a href="https://www.youtube.com/results?search_query=%E6%A8%82%E6%A8%82%E6%A3%92%E7%90%83%E6%95%99%E5%AD%B8+%E6%8F%AE%E6%A3%92%E8%B7%91%E5%A3%98" target="_blank" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
+        <a href="videos.html" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
           <i data-lucide="video" class="w-3.5 h-3.5"></i>
-          <span>YouTube 搜尋示範影片</span>
+          <span>查看查證影片庫</span>
         </a>
       </div>
       
@@ -241,9 +242,9 @@
     <div class="bg-white border border-slate-200 hover:border-blue-400 rounded-3xl p-7 space-y-5 shadow-sm hover:shadow-md transition-all">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <span class="text-xs font-black px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">速度耐力</span>
-        <a href="https://www.youtube.com/results?search_query=%E5%9C%8B%E5%B0%8F%E5%A4%A7%E9%9A%8A%E6%8E%A5%E5%8A%9B+%E4%B8%8A%E6%8C%91%E5%BC%8F%E5%82%B3%E6%8E%A5%E6%A3%92" target="_blank" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
+        <a href="videos.html" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
           <i data-lucide="video" class="w-3.5 h-3.5"></i>
-          <span>YouTube 搜尋示範影片</span>
+          <span>查看查證影片庫</span>
         </a>
       </div>
       
@@ -272,9 +273,9 @@
     <div class="bg-white border border-slate-200 hover:border-blue-400 rounded-3xl p-7 space-y-5 shadow-sm hover:shadow-md transition-all">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <span class="text-xs font-black px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">團隊力量</span>
-        <a href="https://www.youtube.com/results?search_query=%E5%9C%8B%E5%B0%8F%E6%8B%94%E6%B2%B3%E6%95%99%E5%AD%B8+%E6%8F%A1%E7%B9%A9+%E5%A7%BF%E5%8B%A2" target="_blank" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
+        <a href="videos.html" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
           <i data-lucide="video" class="w-3.5 h-3.5"></i>
-          <span>YouTube 搜尋示範影片</span>
+          <span>查看查證影片庫</span>
         </a>
       </div>
       
@@ -303,9 +304,9 @@
     <div class="bg-white border border-slate-200 hover:border-blue-400 rounded-3xl p-7 space-y-5 shadow-sm hover:shadow-md transition-all">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <span class="text-xs font-black px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">靈活協調</span>
-        <a href="https://www.youtube.com/results?search_query=%E5%9C%8B%E5%B0%8F%E8%B7%B3%E7%B9%A9%E6%95%99%E5%AD%B8+%E8%B8%A2%E6%AF%BD%E5%AD%90" target="_blank" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
+        <a href="videos.html" class="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
           <i data-lucide="video" class="w-3.5 h-3.5"></i>
-          <span>YouTube 搜尋示範影片</span>
+          <span>查看查證影片庫</span>
         </a>
       </div>
       

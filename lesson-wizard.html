@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>1分鐘智慧備課精靈 (深度分齡實戰教案) • 全能體育王</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@latest"></script><script src="data/pe-data.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -19,7 +19,7 @@
       main, #viewport, #generatedPlanBox { overflow: visible !important; height: auto !important; background: white !important; color: black !important; }
     }
   </style>
-</head>
+<style>@media(max-width:768px){body{flex-direction:column!important;height:auto!important;min-height:100vh;overflow-x:hidden!important;overflow-y:auto!important}aside{width:100%!important}aside nav{display:flex!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;padding-bottom:.75rem}aside nav a{flex:0 0 auto;white-space:nowrap}main{width:100%;min-height:0;overflow:visible!important}main header{height:auto!important;padding:1rem!important;flex-wrap:wrap;gap:.75rem}#viewport{overflow:visible!important;padding:1rem!important}input,select,textarea{max-width:100%}}</style></head>
 <body class="flex h-screen overflow-hidden">
   
   <aside class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 no-print z-30">
@@ -55,6 +55,7 @@
           <i data-lucide="help-circle" class="w-4 h-4"></i>
           <span>🎲 大螢幕出題機 (遊戲)</span>
         </a>
+        <a href="tools.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold"><span>🧰 課堂工具（計時／點名／分組／測驗）</span></a>
         
         <a href="lesson-wizard.html" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all bg-blue-600/20 text-sky-300 border-l-4 border-blue-500 font-black shadow-inner">
           <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -127,7 +128,7 @@
         <div>
           <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-black text-xs uppercase">Authentic Lesson Engine</span>
           <h3 class="text-2xl font-black text-white mt-2">⚡ 1分鐘智慧備課精靈 (非套版真實教案)</h3>
-          <p class="text-xs text-slate-300">目前先開放已完成教案：手球、籃球、忍者無聲。其他專項逐步補上，不再用手球教案冒充。</p>
+          <p class="text-xs text-slate-300">已開放二、三年級20個課程主題，以及手球、籃球、忍者無聲；每個選項都輸出對應內容，不再用其他教案冒充。</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3.5">
@@ -161,7 +162,7 @@
               </optgroup>
               <optgroup label="🌧️ 室內微型活動">
                 <option value="core_indoor">🥷 忍者無聲 (課本登山者/水壺避震跳)</option>
-              </optgroup>
+              </optgroup><optgroup label="二年級課程主題" id="g2Targets"></optgroup><optgroup label="三年級課程主題" id="g3Targets"></optgroup>
             </select>
           </div>
 
@@ -456,7 +457,21 @@
       navigator.clipboard.writeText(text).then(() => alert('📋 教案已成功複製至剪貼簿！'));
     }
 
-    window.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); });
+
+    const originalGenerate = generateDeepDifferentiatedLesson;
+    generateDeepDifferentiatedLesson = function() {
+      const targetVal=document.getElementById('wizTarget').value;
+      if(!LESSON_DETAILS[targetVal]) return originalGenerate();
+      const d=LESSON_DETAILS[targetVal], venue=document.getElementById('wizVenue').value, duration=document.getElementById('wizDuration').value;
+      const box=document.getElementById('generatedPlanBox'); box.classList.remove('hidden');
+      const flow = venue==='rain_classroom' ? `雨天靜態版：${d.indoor}。座位或小空間進行，不跑動、不大聲甩繩。` : d.content;
+      box.innerHTML=`<div class="space-y-5"><div><span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-black text-xs border border-emerald-500/30">對應教案</span><h4 class="text-2xl font-black text-white mt-3">${targetVal} ${flow}</h4><p class="text-amber-300 font-bold mt-2">器材：${d.equipment}</p></div>
+      <div class="grid md:grid-cols-2 gap-4 text-sm"><div class="bg-slate-950/80 rounded-2xl p-4"><b class="text-rose-300">安全重點</b><p class="text-slate-200 mt-2">${d.safety}</p></div><div class="bg-slate-950/80 rounded-2xl p-4"><b class="text-sky-300">雨天室內</b><p class="text-slate-200 mt-2">${d.indoor}</p></div></div>
+      <div class="space-y-3 text-sm"><div class="bg-slate-950/80 rounded-2xl p-4"><b>0–5分 暖身與安全約定</b><p class="text-slate-300 mt-1">集合、檢查鞋帶與身體狀況，慢跑或原地律動暖身。</p></div><div class="bg-slate-950/80 rounded-2xl p-4"><b>5–20分 示範與分組練習</b><p class="text-slate-300 mt-1">${flow}。先分解動作，再兩人或小組練習。</p></div><div class="bg-slate-950/80 rounded-2xl p-4"><b>20–35分 應用遊戲</b><p class="text-slate-300 mt-1">用本主題做小組挑戰；計次不淘汰，等待區與活動區分開。</p></div><div class="bg-slate-950/80 rounded-2xl p-4"><b>35–40分 收操與檢核</b><p class="text-slate-300 mt-1">伸展、呼吸放鬆，抽問一個安全重點，清點器材。</p></div><div class="bg-slate-950/80 rounded-2xl p-4"><b>延伸包 40–50分</b><p class="text-slate-300 mt-1">提早完成時加一輪挑戰或換邊練習，避免課程提早結束。</p></div></div>
+      <div class="flex gap-2"><button onclick="copyGeneratedPlanText()" class="px-4 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold">複製教案</button><button onclick="window.print()" class="px-4 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold">列印</button><a href="tools.html" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-black">開啟課堂工具</a></div></div>`;
+      box.scrollIntoView({behavior:'smooth'});
+    };
+    window.addEventListener('DOMContentLoaded', () => { Object.keys(LESSON_DETAILS).forEach(code=>{const o=document.createElement('option');o.value=code;o.textContent=code+' '+LESSON_DETAILS[code].content;document.getElementById(code.startsWith('G2')?'g2Targets':'g3Targets').appendChild(o)}); lucide.createIcons(); });
   </script>
 </body>
 </html>

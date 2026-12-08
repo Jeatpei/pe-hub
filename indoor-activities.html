@@ -15,7 +15,7 @@
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
-</head>
+<style>@media(max-width:768px){body{flex-direction:column!important;height:auto!important;min-height:100vh;overflow-x:hidden!important;overflow-y:auto!important}aside{width:100%!important}aside nav{display:flex!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;padding-bottom:.75rem}aside nav a{flex:0 0 auto;white-space:nowrap}main{width:100%;min-height:0;overflow:visible!important}main header{height:auto!important;padding:1rem!important;flex-wrap:wrap;gap:.75rem}#viewport{overflow:visible!important;padding:1rem!important}input,select,textarea{max-width:100%}}</style></head>
 <body class="flex h-screen overflow-hidden">
   
   
@@ -57,6 +57,7 @@
           <i data-lucide="help-circle" class="w-4 h-4"></i>
           <span>🎲 大螢幕出題機 (遊戲)</span>
         </a>
+        <a href="tools.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold"><span>🧰 課堂工具（計時／點名／分組／測驗）</span></a>
         
         <a href="lesson-wizard.html" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all text-slate-400 hover:bg-slate-800/80 hover:text-slate-200 border-l-4 border-transparent font-bold">
           <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -114,7 +115,7 @@
     <header class="h-16 border-b border-slate-800 bg-slate-900/60 backdrop-blur px-8 flex items-center justify-between no-print z-20">
       <div class="flex items-center gap-3">
         <span class="text-xs font-black uppercase tracking-wider bg-sky-500/10 text-sky-400 px-3 py-1 rounded-full border border-sky-500/20">雨天備案</span>
-        <h2 class="text-lg font-black text-white">室內微型體育活動資料庫 (68 項活動)</h2>
+        <h2 class="text-lg font-black text-white">室內靜態活動資料庫 (68 項活動)</h2>
       </div>
       <div class="flex items-center gap-3">
         <input type="text" id="actSearch" placeholder="搜尋活動、教具..." oninput="filterActivities()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-white outline-none w-52">
@@ -124,8 +125,8 @@
           <option value="座位走道核心體能">座位走道核心體能</option>
           <option value="呼吸肌與氣流動力">呼吸肌與氣流動力</option>
           <option value="大腦神經反應抗干擾">大腦神經反應抗干擾</option>
-          <option value="團隊連動與倍數合作">團隊連動與倍數合作</option>
-        </select>
+          <option value="團隊連動與倍數合作">團隊連動與倍數合作</option><option value="問題回答競賽">問題回答競賽</option>
+        </select><select id="actGradeFilter" onchange="filterActivities()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-sky-400 outline-none"><option value="all">二、三年級</option><option value="2">二年級優先</option><option value="3">三年級優先</option></select><select id="actTimeFilter" onchange="filterActivities()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-sky-400 outline-none"><option value="all">不限時間</option><option value="short">5分鐘內</option><option value="medium">5–10分鐘</option></select><select id="actPropsFilter" onchange="filterActivities()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-sky-400 outline-none"><option value="all">不限器材</option><option value="none">無器材</option><option value="desk">桌面文具</option></select>
       </div>
     </header>
 
@@ -190,10 +191,14 @@
     function filterActivities() {
       const query = document.getElementById('actSearch').value.toLowerCase().trim();
       const cat = document.getElementById('actCatFilter').value;
+      const grade=document.getElementById('actGradeFilter').value,time=document.getElementById('actTimeFilter').value,props=document.getElementById('actPropsFilter').value;
       const filtered = activities.filter(a => {
         const matchCat = (cat === 'all' || a.cat === cat);
         const matchQuery = (!query || a.name.toLowerCase().includes(query) || a.props.toLowerCase().includes(query) || a.desc.toLowerCase().includes(query));
-        return matchCat && matchQuery;
+        const matchGrade = grade==='all' || (grade==='2' ? !/高難度|極限|負重|攀登|波比/.test(a.name+a.desc) : true);
+        const matchTime = time==='all' || (time==='short' ? /30秒|1分鐘|快速|反應|是非|記憶/.test(a.name+a.desc) : true);
+        const matchProps = props==='all' || (props==='none' ? a.props==='無' : /橡皮擦|原子筆|紙|課本|文具|硬幣/.test(a.props));
+        return matchCat && matchQuery && matchGrade && matchTime && matchProps;
       });
       renderActivities(filtered);
     }

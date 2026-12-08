@@ -6,6 +6,7 @@
   <title>今日排課中樞 • 全能體育王 (六段式實戰版)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="data/pe-data.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     * { box-sizing: border-box; }
@@ -63,6 +64,7 @@
           <i data-lucide="help-circle" class="w-4 h-4"></i>
           <span>🎲 大螢幕隨機出題機</span>
         </a>
+        <a href="tools.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold"><span>🧰 課堂工具（計時／點名／分組／測驗）</span></a>
         
         <a href="lesson-wizard.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
           <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -143,6 +145,7 @@
         </div>
         <div id="todayClasses" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm"></div>
         <p class="text-xs text-slate-400 font-medium">依115學年課表與課程輪替自動推算；遇活動、考試、放假或期末測驗，實際安排以晨間簡報為準。</p>
+        <div id="nextWeekPreview" class="bg-emerald-50 rounded-2xl p-4 text-sm font-bold text-emerald-900"></div>
       </div>
 
       <!-- Current Week Card -->
@@ -359,31 +362,6 @@
     }
 
 
-    const TIMETABLE = {
-      1: [['第一節','08:40–09:20','201'],['第二節','09:30–10:10','207'],['第三節','10:30–11:10','209'],['第五節','13:05–13:45','308'],['第六節','13:55–14:35','305']],
-      2: [['第二節','09:30–10:10','304'],['第四節','11:20–12:00','305'],['第五節','13:05–13:45','303'],['第六節','13:55–14:35','307']],
-      3: [['第一節','08:40–09:20','307'],['第二節','09:30–10:10','306'],['第三節','10:30–11:10','302'],['第四節','11:20–12:00','303']],
-      4: [['第一節','08:40–09:20','209'],['第二節','09:30–10:10','207'],['第三節','10:30–11:10','201'],['第五節','13:05–13:45','304'],['第六節','13:55–14:35','306']],
-      5: [['第二節','09:30–10:10','308'],['第四節','11:20–12:00','302']]
-    };
-    const ROTATION = [
-      ['2026-11-30','G2-O1 控球小奇兵','G3-O1 隔繩對擊'],['2026-12-07','G2-O2 玩球大作戰','G3-O2 標的投擲進階'],
-      ['2026-12-14','G2-O3 歡樂跑跳碰','G3-O3 跳繩迴旋'],['2026-12-21','G2-O4 飛盤與平衡','G3-O4 飛盤擲接'],
-      ['2026-12-28','G2-O5 繩索小玩家','G3-O5 伸展跑與起跑'],['2027-01-04','G2-O6 跳出活力','G3-O6 接力與過彎跑'],
-      ['2027-01-11','G2-O7 樹樁木頭人','G3-O7 躲避球攻守'],['2027-01-18','期末複習週','期末複習週'],
-      ['2027-01-25','寒假','寒假'],['2027-02-01','寒假','寒假'],['2027-02-08','開學暖身週','開學暖身週'],
-      ['2027-02-15','G2-O8 圓來真有趣','G3-O8 足球小場地'],['2027-02-22','G2-O9 體適能闖關','G3-O9 跳躍挑戰'],
-      ['2027-03-01','G2-O10 小小接力','G3-O10 耐力跑走與體適能'],['2027-03-08','G2-O1 控球小奇兵（進階）','G3-O1 隔繩對擊（進階）'],
-      ['2027-03-15','G2-O2 玩球大作戰（進階）','G3-O2 標的投擲進階（進階）'],['2027-03-22','G2-O3 歡樂跑跳碰（進階）','G3-O3 跳繩迴旋（進階）'],
-      ['2027-03-29','G2-O4 飛盤與平衡（進階）','G3-O4 飛盤擲接（進階）'],['2027-04-05','G2-O5 繩索小玩家（進階）','G3-O5 伸展跑與起跑（進階）'],
-      ['2027-04-12','G2-O6 跳出活力（進階）','G3-O6 接力與過彎跑（進階）'],['2027-04-19','G2-O7 樹樁木頭人（進階）','G3-O7 躲避球攻守（進階）'],
-      ['2027-04-26','G2-O8 圓來真有趣（進階）','G3-O8 足球小場地（進階）'],['2027-05-03','G2-O9 體適能闖關（進階）','G3-O9 跳躍挑戰（進階）'],
-      ['2027-05-10','G2-O10 小小接力（進階）','G3-O10 耐力跑走與體適能（進階）'],['2027-05-17','G2-O1 控球小奇兵（應用評量）','G3-O1 隔繩對擊（應用評量）'],
-      ['2027-05-24','G2-O2 玩球大作戰（應用評量）','G3-O2 標的投擲進階（應用評量）'],['2027-05-31','G2-O3 歡樂跑跳碰（應用評量）','G3-O3 跳繩迴旋（應用評量）'],
-      ['2027-06-07','G2-O4 飛盤與平衡（應用評量）','G3-O4 飛盤擲接（應用評量）'],['2027-06-14','G2-O5 繩索小玩家（應用評量）','G3-O5 伸展跑與起跑（應用評量）'],
-      ['2027-06-21','G2-O6 跳出活力（應用評量）','G3-O6 接力與過彎跑（應用評量）'],['2027-06-28','結業週','結業週']
-    ];
-
     function renderTodayControl() {
       const title = document.getElementById('todayTitle');
       const theme = document.getElementById('todayTheme');
@@ -402,35 +380,13 @@
         container.innerHTML = '<div class="bg-slate-50 rounded-2xl p-4 font-bold text-slate-600 sm:col-span-2 lg:col-span-5">今天沒有排定體育課。</div>';
         return;
       }
+      const nextMonday = new Date(monday); nextMonday.setDate(nextMonday.getDate()+7); const nextText = `${nextMonday.getFullYear()}-${String(nextMonday.getMonth()+1).padStart(2,'0')}-${String(nextMonday.getDate()).padStart(2,'0')}`; const nextRotation = ROTATION.find(item => item[0] === nextText); document.getElementById('nextWeekPreview').textContent = nextRotation ? `下週預覽（${nextText}起）：二年級 ${nextRotation[1]}｜三年級 ${nextRotation[2]}` : '下週不在目前課程輪替表內，請以晨間簡報為準。';
       container.innerHTML = classesToday.map(([period, time, className]) => {
         const gradeTheme = rotation ? (className.startsWith('2') ? rotation[1] : rotation[2]) : '';
         return `<div class="bg-slate-50 rounded-2xl p-4"><div class="font-black text-slate-900">${escapeHtml(className)} 班</div><div class="text-slate-500 font-bold mt-1">${escapeHtml(period)} ${escapeHtml(time)}</div><div class="text-emerald-700 font-bold mt-2">${escapeHtml(gradeTheme)}</div></div>`;
       }).join('');
     }
 
-
-    const LESSON_DETAILS = {
-      'G2-O1': {content:'滾球對準、胸前拋球、上手擲球', equipment:'軟球每2人1顆、呼拉圈、三角錐、沙包', safety:'兩人一組；投擲方向統一，聽哨才撿球', indoor:'坐姿滾球王、沙包擲準入籃'},
-      'G2-O2': {content:'兩人傳接球、用腳控球、踢球與停球', equipment:'軟球約15顆、三角錐12個、哨子', safety:'傳球先滾地再離地；踢球區與等待區分開', indoor:'對牆輕拋接、兩人近距離滾傳'},
-      'G2-O3': {content:'繞物跑、直線加速、雙腳跳、單腳跳與跨跳', equipment:'三角錐、跳格或繩梯、呼拉圈', safety:'一人一跑道；跑完走外側回來，不逆向', indoor:'原地節奏跳、坐姿伸展與反應遊戲'},
-      'G2-O4': {content:'反手擲飛盤、踩石過溪平衡練習', equipment:'軟飛盤、平衡墊或地墊磚', safety:'擲盤同方向；平衡區一次一人', indoor:'軟飛盤標的、走線平衡'},
-      'G2-O5': {content:'繩索伸展、抓握支撐、懸垂體驗', equipment:'跳繩、固定繩索或單槓、墊子', safety:'懸垂下方放墊；老師站保護位置', indoor:'墊上平衡支撐、搖籃式前導'},
-      'G2-O6': {content:'無繩跳、雙腳跳繩、單腳跳繩', equipment:'跳繩一人一條', safety:'間隔一臂半；先分解動作再連續跳', indoor:'無繩節奏跳、地上繩格跳躍'},
-      'G2-O7': {content:'反應、急停、低身閃躲遊戲', equipment:'背心、三角錐、軟球', safety:'閃躲不推擠；用軟球或影子追逐，不抓人', indoor:'指揮官說、鏡子遊戲、紅綠燈原地版'},
-      'G2-O8': {content:'模仿律動、圍圓移動、合作造型', equipment:'音響與音樂', safety:'陰涼處進行；動作模仿不評美醜', indoor:'音樂凍結律動、圍圓律動'},
-      'G2-O9': {content:'跑、跳、投、平衡四站體適能闖關', equipment:'三角錐、繩、沙包、墊子', safety:'每站計時輪替；記錄完成，不比名次', indoor:'室內體適能站、坐姿體前彎與核心練習'},
-      'G2-O10': {content:'傳棒方法、直線接力遊戲', equipment:'接力棒、三角錐', safety:'不搶跑；交棒區慢速確實交接', indoor:'原地傳接反應、坐姿伸展'},
-      'G3-O1': {content:'手掌或持拍擊球過繩、連續對擊', equipment:'低網或長繩、軟球或羽球拍加軟羽球', safety:'一場4人；擊球不過度大力', indoor:'氣球羽球、對牆擊球'},
-      'G3-O2': {content:'滾、拋、擲的距離與準度挑戰、樂樂棒入門投打', equipment:'沙包約12個、軟球約15顆、樂樂棒組、三角錐、哨子', safety:'打擊區管制，聽令才揮棒；投擲方向統一', indoor:'紙球投籃合作賽、坐姿標的投擲'},
-      'G3-O3': {content:'一跳一迴旋、兩跳一迴旋、連續跳計次', equipment:'跳繩一人一條', safety:'間隔拉大；計次不淘汰，挑戰自己紀錄', indoor:'無繩節奏跳、花式腳步'},
-      'G3-O4': {content:'反手擲盤、不同高度接盤、移動接盤', equipment:'軟飛盤每2人1個', safety:'同向投擲；接盤用雙手夾接或盤式接', indoor:'軟飛盤對牆標的、短距離走動對擲'},
-      'G3-O5': {content:'暖身伸展、擺臂、站立式起跑、60公尺跑', equipment:'三角錐、哨子、碼錶', safety:'分道起跑；終點留緩衝區', indoor:'起跑姿勢分解、原地擺臂與伸展'},
-      'G3-O6': {content:'傳接棒、過彎身體傾斜、小組接力', equipment:'接力棒、三角錐', safety:'交棒區規則先講；不丟棒', indoor:'原地傳接棒反應、坐姿核心練習'},
-      'G3-O7': {content:'外場與內場規則、傳接閃躲、簡易戰術', equipment:'軟式躲避球', safety:'只打腰部以下或依校規；不用力砸頭', indoor:'反應閃躲原地版、運動安全討論'},
-      'G3-O8': {content:'盤球、踢停、傳球與3對3小比賽', equipment:'足球、背心、三角錐球門', safety:'不鏟球；守門區保持安全距離', indoor:'足球規則問答、坐姿控球模擬'},
-      'G3-O9': {content:'立定跳遠、橡皮筋跳高前導、低欄跨越', equipment:'沙坑或墊子、橡皮筋、低欄', safety:'落地屈膝；一人完全落地才換下一人', indoor:'墊上支撐、平衡與簡易瑜伽'},
-      'G3-O10': {content:'團體耐力跑走、體適能闖關與紀錄', equipment:'三角錐、紀錄表、碼錶', safety:'跑走交替；不舒服可降速並告知老師', indoor:'室內體適能闖關、柔軟度練習'}
-    };
 
     function lessonCard(gradeLabel, theme, classNames) {
       const code = (theme.match(/G[23]-O\d+/) || [])[0];
