@@ -67,5 +67,5 @@
 ## 維護備註
 
 * GitHub Pages 由 `.github/workflows/static.yml` 在推送至 `main` 後自動部署。
-* 首頁目前標示為 2026-08-27 教學日報範例；自動顯示當週課程資料列入下一階段整理。
-* `plans` 週計畫資料的格式與同步注意事項見 `plans/README.md`。
+* 首頁會依日期自動顯示40週課程地圖的本週課程，也可手動切換週次；下方保留 2026-08-27 教學日報範例。
+* `plans/weekly_plans_all.json` 是40週計畫的單一資料來源，格式見 `plans/README.md`。
