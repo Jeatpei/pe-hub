@@ -25,12 +25,12 @@
 ### 步驟 1：在 GitHub 建立儲存庫 (Repository)
 1. 登入您的 [GitHub 帳號](https://github.com/)。
 2. 點擊右上角 **「+」➔「New repository」**。
-3. 設定 Repository name（例如 `pe-smart-hub` 或 `phygital-pe`），選擇 **Public（公開）**，點擊 **Create repository**。
+3. 設定 Repository name（例如 `pe-hub`），選擇 **Public（公開）**，點擊 **Create repository**。
 
 ### 步驟 2：上傳專案檔案
 * **方法 A（使用 GitHub 網頁版）**：
   1. 進入剛建立的儲存庫頁面，點擊 **「uploading an existing file」**。
-  2. 將本專案中的 `index.html` 與 `README.md` 拖曳上傳，點擊 **Commit changes**。
+  2. 將本專案全部檔案（包含各 HTML 模組與 `plans` 資料夾）拖曳上傳，點擊 **Commit changes**。
 * **方法 B（使用 GitHub Desktop）**：
   1. Clone 儲存庫至本機，將檔案放入目錄後點擊 **Commit & Push**。
 
@@ -39,7 +39,7 @@
 2. 在左側選單點擊 **「Pages」**。
 3. 在 **Branch** 下拉選單選擇 `main`（或 `master`），資料夾選擇 `/ (root)`，點擊 **Save**。
 4. 等待 1~2 分鐘，頁面頂端將出現您的專屬公開網址：  
-   👉 `https://<您的GitHub使用者名稱>.github.io/pe-smart-hub/`
+   👉 `https://<您的GitHub使用者名稱>.github.io/pe-hub/`
 
 ---
 
@@ -60,3 +60,12 @@
 ## 👨‍🏫 授權與維護
 * **專案召集人**：桃園市八德區大勇國民小學 蔡佳男 老師
 * **技術支援**：Gemini Spark 智慧體育教育助理
+
+
+---
+
+## 維護備註
+
+* GitHub Pages 由 `.github/workflows/static.yml` 在推送至 `main` 後自動部署。
+* 首頁目前標示為 2026-08-27 教學日報範例；自動顯示當週課程資料列入下一階段整理。
+* `plans` 週計畫資料的格式與同步注意事項見 `plans/README.md`。
