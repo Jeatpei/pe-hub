@@ -511,7 +511,6 @@
           scoreStatus[c] = !scoreStatus[c];
           try { localStorage.setItem('scoreStatus', JSON.stringify(scoreStatus)); } catch (e) {}
           renderScoreChecklist();
-      loadCurrentWeek();
         };
         container.appendChild(btn);
       });
@@ -528,6 +527,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadStorage();
       renderScoreChecklist();
+      loadCurrentWeek();
       lucide.createIcons();
     });
   </script>
