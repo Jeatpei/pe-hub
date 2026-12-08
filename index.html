@@ -416,6 +416,7 @@
     const WEEK_ONE_MONDAY = new Date(2026, 7, 24);
     let weeklyPlans = [];
     let autoWeek = 1;
+    let currentWeekLoadStarted = false;
 
     function escapeHtml(value) {
       return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -450,14 +451,16 @@
     }
 
     async function loadCurrentWeek() {
+      if (currentWeekLoadStarted) return;
+      currentWeekLoadStarted = true;
       const select = document.getElementById('currentWeekSelect');
       if (!select) return;
-      autoWeek = calculateAutoWeek();
-      select.innerHTML = Array.from({length: 40}, (_, i) => `<option value="${i + 1}">第${i + 1}週</option>`).join('');
-      select.value = String(autoWeek);
-      select.addEventListener('change', () => renderCurrentWeek(Number(select.value)));
-      document.getElementById('currentWeekReset').addEventListener('click', () => renderCurrentWeek(autoWeek));
       try {
+        select.innerHTML = Array.from({length: 40}, (_, i) => `<option value="${i + 1}">第${i + 1}週</option>`).join('');
+        autoWeek = calculateAutoWeek();
+        select.value = String(autoWeek);
+        select.addEventListener('change', () => renderCurrentWeek(Number(select.value)));
+        document.getElementById('currentWeekReset').addEventListener('click', () => renderCurrentWeek(autoWeek));
         const response = await fetch('plans/weekly_plans_all.json', {cache: 'no-cache'});
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         weeklyPlans = await response.json();
@@ -530,6 +533,7 @@
       loadCurrentWeek();
       lucide.createIcons();
     });
+    loadCurrentWeek();
   </script>
 </body>
 </html>
