@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>今日排課中樞 • 全能體育王 (六段式實戰版)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -14,6 +14,17 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
+      aside { width: 100% !important; }
+      aside nav { display: flex; overflow-x: auto; overflow-y: hidden; max-height: none !important; padding-bottom: 0.75rem; }
+      aside nav a { flex: 0 0 auto; white-space: nowrap; border-right: 0 !important; }
+      main { width: 100%; min-height: 0; overflow: visible !important; }
+      main header { height: auto !important; padding: 1rem !important; flex-wrap: wrap; gap: 0.75rem; }
+      #viewport { overflow: visible !important; padding: 1rem !important; }
+      #viewport > div { border-radius: 1.25rem; }
+    }
   </style>
 </head>
 <body class="flex h-screen overflow-hidden">
@@ -120,6 +131,20 @@
     </header>
 
     <div class="flex-1 overflow-y-auto p-8 space-y-8" id="viewport">
+      <!-- Today Control Card -->
+      <div class="bg-white border-2 border-emerald-500/30 rounded-3xl p-6 space-y-4 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-black text-xs border border-emerald-200">教學中控中心</span>
+            <h3 id="todayTitle" class="text-xl font-black text-slate-900 mt-2">今日課表載入中…</h3>
+            <p id="todayTheme" class="text-sm text-slate-500 font-bold mt-1">正在依課表與課程輪替推算</p>
+          </div>
+          <a href="indoor-activities.html" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-black text-center">雨天室內備案</a>
+        </div>
+        <div id="todayClasses" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm"></div>
+        <p class="text-xs text-slate-400 font-medium">依115學年課表與課程輪替自動推算；遇活動、考試、放假或期末測驗，實際安排以晨間簡報為準。</p>
+      </div>
+
       <!-- Current Week Card -->
       <div class="bg-white border-2 border-sky-500/30 rounded-3xl p-6 space-y-4 shadow-md">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
@@ -471,6 +496,56 @@
       }
     }
 
+
+    const TIMETABLE = {
+      1: [['第一節','08:40–09:20','201'],['第二節','09:30–10:10','207'],['第三節','10:30–11:10','209'],['第五節','13:05–13:45','308'],['第六節','13:55–14:35','305']],
+      2: [['第二節','09:30–10:10','304'],['第四節','11:20–12:00','305'],['第五節','13:05–13:45','303'],['第六節','13:55–14:35','307']],
+      3: [['第一節','08:40–09:20','307'],['第二節','09:30–10:10','306'],['第三節','10:30–11:10','302'],['第四節','11:20–12:00','303']],
+      4: [['第一節','08:40–09:20','209'],['第二節','09:30–10:10','207'],['第三節','10:30–11:10','201'],['第五節','13:05–13:45','304'],['第六節','13:55–14:35','306']],
+      5: [['第二節','09:30–10:10','308'],['第四節','11:20–12:00','302']]
+    };
+    const ROTATION = [
+      ['2026-11-30','G2-O1 控球小奇兵','G3-O1 隔繩對擊'],['2026-12-07','G2-O2 玩球大作戰','G3-O2 標的投擲進階'],
+      ['2026-12-14','G2-O3 歡樂跑跳碰','G3-O3 跳繩迴旋'],['2026-12-21','G2-O4 飛盤與平衡','G3-O4 飛盤擲接'],
+      ['2026-12-28','G2-O5 繩索小玩家','G3-O5 伸展跑與起跑'],['2027-01-04','G2-O6 跳出活力','G3-O6 接力與過彎跑'],
+      ['2027-01-11','G2-O7 樹樁木頭人','G3-O7 躲避球攻守'],['2027-01-18','期末複習週','期末複習週'],
+      ['2027-01-25','寒假','寒假'],['2027-02-01','寒假','寒假'],['2027-02-08','開學暖身週','開學暖身週'],
+      ['2027-02-15','G2-O8 圓來真有趣','G3-O8 足球小場地'],['2027-02-22','G2-O9 體適能闖關','G3-O9 跳躍挑戰'],
+      ['2027-03-01','G2-O10 小小接力','G3-O10 耐力跑走與體適能'],['2027-03-08','G2-O1 控球小奇兵（進階）','G3-O1 隔繩對擊（進階）'],
+      ['2027-03-15','G2-O2 玩球大作戰（進階）','G3-O2 標的投擲進階（進階）'],['2027-03-22','G2-O3 歡樂跑跳碰（進階）','G3-O3 跳繩迴旋（進階）'],
+      ['2027-03-29','G2-O4 飛盤與平衡（進階）','G3-O4 飛盤擲接（進階）'],['2027-04-05','G2-O5 繩索小玩家（進階）','G3-O5 伸展跑與起跑（進階）'],
+      ['2027-04-12','G2-O6 跳出活力（進階）','G3-O6 接力與過彎跑（進階）'],['2027-04-19','G2-O7 樹樁木頭人（進階）','G3-O7 躲避球攻守（進階）'],
+      ['2027-04-26','G2-O8 圓來真有趣（進階）','G3-O8 足球小場地（進階）'],['2027-05-03','G2-O9 體適能闖關（進階）','G3-O9 跳躍挑戰（進階）'],
+      ['2027-05-10','G2-O10 小小接力（進階）','G3-O10 耐力跑走與體適能（進階）'],['2027-05-17','G2-O1 控球小奇兵（應用評量）','G3-O1 隔繩對擊（應用評量）'],
+      ['2027-05-24','G2-O2 玩球大作戰（應用評量）','G3-O2 標的投擲進階（應用評量）'],['2027-05-31','G2-O3 歡樂跑跳碰（應用評量）','G3-O3 跳繩迴旋（應用評量）'],
+      ['2027-06-07','G2-O4 飛盤與平衡（應用評量）','G3-O4 飛盤擲接（應用評量）'],['2027-06-14','G2-O5 繩索小玩家（應用評量）','G3-O5 伸展跑與起跑（應用評量）'],
+      ['2027-06-21','G2-O6 跳出活力（應用評量）','G3-O6 接力與過彎跑（應用評量）'],['2027-06-28','結業週','結業週']
+    ];
+
+    function renderTodayControl() {
+      const title = document.getElementById('todayTitle');
+      const theme = document.getElementById('todayTheme');
+      const container = document.getElementById('todayClasses');
+      if (!title || !theme || !container) return;
+      const now = new Date();
+      const weekdayNames = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+      const dateText = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const monday = mondayOf(now);
+      const mondayText = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+      const rotation = ROTATION.find(item => item[0] === mondayText);
+      const classesToday = TIMETABLE[now.getDay()] || [];
+      title.textContent = `今日課表 • ${dateText}（${weekdayNames[now.getDay()]}）`;
+      theme.textContent = rotation ? `二年級：${rotation[1]}｜三年級：${rotation[2]}` : '本週不在目前課程輪替表內，請以晨間簡報為準。';
+      if (!classesToday.length) {
+        container.innerHTML = '<div class="bg-slate-50 rounded-2xl p-4 font-bold text-slate-600 sm:col-span-2 lg:col-span-5">今天沒有排定體育課。</div>';
+        return;
+      }
+      container.innerHTML = classesToday.map(([period, time, className]) => {
+        const gradeTheme = rotation ? (className.startsWith('2') ? rotation[1] : rotation[2]) : '';
+        return `<div class="bg-slate-50 rounded-2xl p-4"><div class="font-black text-slate-900">${escapeHtml(className)} 班</div><div class="text-slate-500 font-bold mt-1">${escapeHtml(period)} ${escapeHtml(time)}</div><div class="text-emerald-700 font-bold mt-2">${escapeHtml(gradeTheme)}</div></div>`;
+      }).join('');
+    }
+
     const classes = ['201', '207', '209', '302', '303', '304', '305', '306', '307', '308'];
     let scoreStatus = {};
 
@@ -531,9 +606,11 @@
       loadStorage();
       renderScoreChecklist();
       loadCurrentWeek();
+      renderTodayControl();
       lucide.createIcons();
     });
     loadCurrentWeek();
+    renderTodayControl();
   </script>
 </body>
 </html>
