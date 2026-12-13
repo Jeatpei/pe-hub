@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏎️ 賽車搶答・三年級答題競賽</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #10243e; color: #fff; min-height: 100vh; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #0b1a2e; }
+  header h1 { font-size: clamp(20px, 3.5vw, 34px); }
+  #timer { font-size: clamp(28px, 5vw, 48px); font-weight: 900; color: #ffd54d; min-width: 130px; text-align: center; }
+  #backBtn { background: #1e3a5f; color: #fff; border: 2px solid #4d7cb8; border-radius: 12px; padding: 10px 18px; font-size: 18px; cursor: pointer; }
+  .scores { display: flex; }
+  .team { flex: 1; text-align: center; padding: 10px; font-size: clamp(20px, 3.5vw, 32px); font-weight: 800; }
+  .team.red { background: #b71c1c; } .team.blue { background: #1565c0; }
+  .team .pts { font-size: clamp(34px, 6vw, 60px); }
+  .team .streak { font-size: 16px; font-weight: 400; min-height: 22px; }
+  .barwrap { padding: 8px 20px; background: #0b1a2e; }
+  .bar { height: 26px; border-radius: 13px; background: #1565c0; position: relative; overflow: hidden; }
+  .bar .fill { height: 100%; background: #c62828; width: 50%; transition: width .5s; }
+  .barlabel { text-align: center; font-size: 15px; margin-top: 4px; color: #b0bec5; }
+  main { padding: 20px; max-width: 1100px; margin: 0 auto; }
+  #cat { text-align: center; color: #90caf9; font-size: 20px; margin-bottom: 6px; }
+  #question { text-align: center; font-size: clamp(26px, 4.5vw, 44px); font-weight: 800; line-height: 1.4; margin-bottom: 24px; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .opt { font-size: clamp(22px, 3.5vw, 34px); font-weight: 700; padding: 26px 12px; border-radius: 18px; border: 3px solid #4d7cb8; background: #1e3a5f; color: #fff; cursor: pointer; }
+  .opt:active { transform: scale(0.98); }
+  .opt.correct { background: #2e7d32; border-color: #81c784; }
+  .opt.wrong { background: #c62828; border-color: #e57373; }
+  .opt:disabled { opacity: 0.85; cursor: default; }
+  #feedback { text-align: center; font-size: clamp(22px, 3.5vw, 34px); font-weight: 800; min-height: 52px; margin-top: 18px; }
+  .turn { text-align: center; font-size: clamp(20px, 3vw, 28px); margin-bottom: 10px; font-weight: 700; }
+  .panel { text-align: center; padding: 40px 20px; }
+  .panel h2 { font-size: clamp(30px, 5vw, 52px); margin-bottom: 18px; }
+  .panel p { font-size: clamp(18px, 2.8vw, 26px); line-height: 1.7; margin-bottom: 24px; }
+  .bigbtn { font-size: clamp(24px, 4vw, 38px); font-weight: 900; padding: 20px 44px; margin: 8px; border-radius: 20px; border: none; background: #ffb300; color: #10243e; cursor: pointer; }
+  .bigbtn.alt { background: #4d7cb8; color: #fff; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <button id="backBtn" onclick="location.href='index.html'">← 回首頁</button>
+  <h1>🏎️ 賽車搶答・三年級</h1>
+  <div id="timer">5:00</div>
+</header>
+<div class="scores">
+  <div class="team red">🔴 紅隊<div class="pts" id="scoreR">0</div><div class="streak" id="streakR"></div></div>
+  <div class="team blue">🔵 藍隊<div class="pts" id="scoreB">0</div><div class="streak" id="streakB"></div></div>
+</div>
+<div class="barwrap"><div class="bar"><div class="fill" id="barFill"></div></div><div class="barlabel">公尺進度（紅隊 vs 藍隊）</div></div>
+<main>
+  <section id="startPanel" class="panel">
+    <h2>🏎️ 賽車搶答</h2>
+    <p>答對賽車往前衝，先到終點的隊伍領先！<br>兩隊輪流答題，答對得 10 分，連對 3 題起每題加 5 分。<br>每 5 題做一次原地小活動。選一個時間開始：</p>
+    <button class="bigbtn" onclick="startGame(180)">3 分鐘</button>
+    <button class="bigbtn" onclick="startGame(300)">5 分鐘</button>
+    <button class="bigbtn" onclick="startGame(480)">8 分鐘</button>
+  </section>
+  <section id="gamePanel" class="hidden">
+    <div class="turn" id="turnLabel"></div>
+    <div id="cat"></div>
+    <div id="question"></div>
+    <div class="opts" id="opts"></div>
+    <div id="feedback"></div>
+  </section>
+  <section id="movePanel" class="panel hidden">
+    <h2>💪 原地小活動時間！</h2>
+    <p id="moveText"></p>
+    <button class="bigbtn" onclick="nextQuestion()">做完了，下一題 →</button>
+  </section>
+  <section id="endPanel" class="panel hidden">
+    <h2 id="winnerText"></h2>
+    <p id="resultText"></p>
+    <button class="bigbtn" onclick="location.reload()">再來一局</button>
+    <button class="bigbtn alt" onclick="location.href='index.html'">回首頁</button>
+  </section>
+</main>
+<script>
+const QUESTIONS = [
+// 國語成語
+{c:"國語",q:"「守株待兔」比喻什麼？",o:["努力工作","不勞而獲、死守經驗","跑得很快","幫助別人"],a:1},
+{c:"國語",q:"「畫蛇添足」的意思是？",o:["畫畫很好","多此一舉","速度很快","很小心"],a:1},
+{c:"國語",q:"「亡羊補牢」告訴我們？",o:["羊跑了就算了","出錯後及時補救還不晚","要養很多羊","牢房很重要"],a:1},
+{c:"國語",q:"形容朋友很多的成語是？",o:["孤家寡人","高朋滿座","一毛不拔","自言自語"],a:1},
+{c:"國語",q:"「井底之蛙」比喻？",o:["青蛙很可愛","見識狹窄","跳得很高","喜歡游泳"],a:1},
+{c:"國語",q:"「對牛彈琴」的意思是？",o:["音樂很好聽","對不懂的人講道理沒用","牛喜歡音樂","彈琴要專心"],a:1},
+{c:"國語",q:"形容非常專心的成語是？",o:["三心二意","全神貫注","東張西望","心不在焉"],a:1},
+{c:"國語",q:"「狐假虎威」比喻？",o:["狐狸很聰明","借別人的勢力嚇人","老虎很威風","動物是朋友"],a:1},
+{c:"國語",q:"「掩耳盜鈴」比喻？",o:["耳朵不好","自己騙自己","鈴聲很大","小偷很笨"],a:1},
+{c:"國語",q:"形容速度非常快的成語是？",o:["慢條斯理","風馳電掣","不慌不忙","一步一步"],a:1},
+// 數學
+{c:"數學",q:"36 ÷ 4 =?",o:["8","9","7","6"],a:1},
+{c:"數學",q:"7 × 8 =?",o:["54","56","64","48"],a:1},
+{c:"數學",q:"125 + 375 =?",o:["450","500","550","400"],a:1},
+{c:"數學",q:"1000 − 456 =?",o:["544","454","644","546"],a:0},
+{c:"數學",q:"一打鉛筆有 12 枝，3 打共幾枝？",o:["24","36","30","42"],a:1},
+{c:"數學",q:"1/2 和 1/4，哪一個比較大？",o:["1/4","1/2","一樣大","無法比較"],a:1},
+{c:"數學",q:"一個正方形邊長 5 公分，周長是？",o:["10 公分","20 公分","25 公分","15 公分"],a:1},
+{c:"數學",q:"下午 3 點 20 分，用 24 小時制是？",o:["13:20","15:20","03:20","17:20"],a:1},
+{c:"數學",q:"48 顆糖平分給 6 人，每人幾顆？",o:["6","8","7","9"],a:1},
+{c:"數學",q:"9 × 6 − 4 =?",o:["50","54","46","58"],a:0},
+{c:"數學",q:"1 公斤等於幾公克？",o:["100","1000","10000","10"],a:1},
+{c:"數學",q:"時鐘的短針指向 4，長針指向 12，是幾點？",o:["12 點","4 點","3 點","5 點"],a:1},
+// 社會
+{c:"社會",q:"台灣最高的山是？",o:["阿里山","玉山","陽明山","合歡山"],a:1},
+{c:"社會",q:"台灣的首都在哪個城市？",o:["高雄","台中","台北","台南"],a:2},
+{c:"社會",q:"過馬路時應該看什麼燈號？",o:["車輛的燈","行人號誌燈","路燈","店家招牌"],a:1},
+{c:"社會",q:"消防車的電話號碼是？",o:["110","119","104","117"],a:1},
+{c:"社會",q:"警察局的電話號碼是？",o:["119","110","112","104"],a:1},
+{c:"社會",q:"台灣最長的河流是？",o:["淡水河","濁水溪","高屏溪","大甲溪"],a:1},
+{c:"社會",q:"端午節人們會吃什麼？",o:["月餅","粽子","湯圓","年糕"],a:1},
+{c:"社會",q:"中秋節的習俗是？",o:["划龍舟","賞月吃月餅","放鞭炮","掃墓"],a:1},
+// 自然
+{c:"自然",q:"植物行光合作用需要什麼？",o:["月光","陽光","燈光","火光"],a:1},
+{c:"自然",q:"水蒸氣遇冷變成小水滴，叫做？",o:["蒸發","凝結","融化","沸騰"],a:1},
+{c:"自然",q:"哪一種動物是哺乳類？",o:["青蛙","蝙蝠","蜥蜴","金魚"],a:1},
+{c:"自然",q:"磁鐵的哪兩個極會互相吸引？",o:["N 極和 N 極","N 極和 S 極","S 極和 S 極","都不吸引"],a:1},
+{c:"自然",q:"太陽從哪個方向升起？",o:["西方","東方","南方","北方"],a:1},
+{c:"自然",q:"蝴蝶的一生順序是？",o:["卵→蛹→幼蟲→成蟲","卵→幼蟲→蛹→成蟲","幼蟲→卵→蛹→成蟲","蛹→卵→幼蟲→成蟲"],a:1},
+{c:"自然",q:"聲音是靠什麼傳播的？",o:["光線","空氣振動","磁力","熱"],a:1},
+{c:"自然",q:"哪一種是可再生能源？",o:["石油","太陽能","煤炭","天然氣"],a:1},
+// 健康體育
+{c:"健康體育",q:"運動前為什麼要暖身？",o:["比較帥","預防受傷","浪費時間","讓身體變冷"],a:1},
+{c:"健康體育",q:"運動時口渴應該？",o:["忍住不喝","適量補充水分","一次喝很多冰水","喝汽水"],a:1},
+{c:"健康體育",q:"籃球比賽一隊上場幾個人？",o:["4 人","5 人","6 人","7 人"],a:1},
+{c:"健康體育",q:"跑步時跌倒擦傷，第一步要？",o:["繼續跑","清洗傷口並告訴老師","用手擦一擦","不管它"],a:1},
+{c:"健康體育",q:"每天應該睡大約幾小時才健康？",o:["5 小時","9 小時左右","12 小時以上","不用睡"],a:1},
+{c:"健康體育",q:"刷牙應該刷多久？",o:["10 秒","至少 2 分鐘","不用刷","30 秒"],a:1},
+{c:"健康體育",q:"游泳前要先做什麼？",o:["直接跳下去","暖身並淋浴","吃飽飯","戴墨鏡"],a:1},
+{c:"健康體育",q:"哪一種食物最營養均衡？",o:["只有炸雞","蔬菜、肉、飯都吃","只有糖果","只喝飲料"],a:1},
+{c:"健康體育",q:"足球比賽中，守門員可以用什麼接球？",o:["只能用腳","可以用手","只能用頭","不能碰球"],a:1},
+{c:"健康體育",q:"運動後肌肉痠痛，應該？",o:["完全不動好幾天","適度伸展休息","馬上再劇烈運動","冰敷一整天"],a:1},
+];
+const MOVES = [
+ "全體起立：雙手向上伸展，慢慢踮腳尖，停 5 秒，做 3 次！",
+ "原地踏步 20 下，手臂跟著擺動！",
+ "單腳站立平衡，左右腳各 10 秒，不扶東西！",
+ "肩膀繞圈：向前 5 圈、向後 5 圈！",
+ "深呼吸 3 次：吸氣舉手、吐氣放下！",
+ "原地小跳 10 下，輕輕落地！",
+];
+let pool = [], idx = 0, turn = 0;
+let score = [0,0], streak = [0,0], answered = [0,0], correct = [0,0];
+let timeLeft = 0, timerId = null, locked = false;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function fmt(s){ return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function startGame(sec){
+  pool = shuffle([...QUESTIONS]); idx = 0; turn = 0;
+  score=[0,0]; streak=[0,0]; answered=[0,0]; correct=[0,0];
+  timeLeft = sec;
+  document.getElementById("startPanel").classList.add("hidden");
+  document.getElementById("endPanel").classList.add("hidden");
+  document.getElementById("gamePanel").classList.remove("hidden");
+  updateScore();
+  document.getElementById("timer").textContent = fmt(timeLeft);
+  clearInterval(timerId);
+  timerId = setInterval(()=>{ timeLeft--;
+    document.getElementById("timer").textContent = fmt(Math.max(timeLeft,0));
+    if(timeLeft<=0) endGame(); },1000);
+  showQuestion();
+}
+function updateScore(){
+  document.getElementById("scoreR").textContent = score[0];
+  document.getElementById("scoreB").textContent = score[1];
+  document.getElementById("streakR").textContent = streak[0]>=2 ? "🔥 連對 "+streak[0] : "";
+  document.getElementById("streakB").textContent = streak[1]>=2 ? "🔥 連對 "+streak[1] : "";
+  const total = score[0]+score[1];
+  document.getElementById("barFill").style.width = (total? score[0]/total*100 : 50) + "%";
+}
+function showQuestion(){
+  if(idx >= pool.length){ pool = shuffle([...QUESTIONS]); idx = 0; }
+  locked = false;
+  const q = pool[idx];
+  document.getElementById("turnLabel").textContent = turn===0 ? "🔴 紅隊作答" : "🔵 藍隊作答";
+  document.getElementById("turnLabel").style.color = turn===0 ? "#ef9a9a" : "#90caf9";
+  document.getElementById("cat").textContent = "【"+q.c+"】第 "+(idx+1)+" 題";
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("feedback").textContent = "";
+  const opts = document.getElementById("opts"); opts.innerHTML = "";
+  q.o.forEach((text,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = ["A","B","C","D"][i]+"．"+text;
+    b.onclick = ()=>answer(i,b); opts.appendChild(b);
+  });
+}
+function answer(i,btn){
+  if(locked || timeLeft<=0) return;
+  locked = true;
+  const q = pool[idx];
+  const buttons = document.querySelectorAll(".opt");
+  buttons.forEach(b=>b.disabled=true);
+  buttons[q.a].classList.add("correct");
+  answered[turn]++;
+  if(i===q.a){
+    streak[turn]++; correct[turn]++;
+    const gain = 10 + (streak[turn]>=3 ? 5 : 0);
+    score[turn] += gain;
+    document.getElementById("feedback").textContent = "✅ 答對了！+"+gain+" 分";
+    document.getElementById("feedback").style.color = "#81c784";
+  } else {
+    btn.classList.add("wrong"); streak[turn] = 0;
+    document.getElementById("feedback").textContent = "❌ 正確答案是「"+q.o[q.a]+"」";
+    document.getElementById("feedback").style.color = "#ef9a9a";
+  }
+  updateScore(); idx++; turn = 1-turn;
+  setTimeout(()=>{
+    if(timeLeft<=0) return;
+    if(idx % 5 === 0){
+      document.getElementById("gamePanel").classList.add("hidden");
+      document.getElementById("movePanel").classList.remove("hidden");
+      document.getElementById("moveText").textContent = MOVES[Math.floor(Math.random()*MOVES.length)];
+    } else showQuestion();
+  }, 1800);
+}
+function nextQuestion(){
+  document.getElementById("movePanel").classList.add("hidden");
+  document.getElementById("gamePanel").classList.remove("hidden");
+  if(timeLeft>0) showQuestion();
+}
+function endGame(){
+  clearInterval(timerId);
+  document.getElementById("gamePanel").classList.add("hidden");
+  document.getElementById("movePanel").classList.add("hidden");
+  document.getElementById("endPanel").classList.remove("hidden");
+  const w = score[0]===score[1] ? "🤝 平手！兩隊都好棒！" :
+            score[0]>score[1] ? "🏆 紅隊獲勝！" : "🏆 藍隊獲勝！";
+  document.getElementById("winnerText").textContent = w;
+  const rate = t => answered[t] ? Math.round(correct[t]/answered[t]*100) : 0;
+  document.getElementById("resultText").innerHTML =
+    "🔴 紅隊 "+score[0]+" 分（答對率 "+rate(0)+"%）<br>🔵 藍隊 "+score[1]+" 分（答對率 "+rate(1)+"%）";
+}
+</script>
+</body>
+</html>
