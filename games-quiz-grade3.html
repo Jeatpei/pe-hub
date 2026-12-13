@@ -184,10 +184,12 @@ document.getElementById("question").textContent = q.q;
 document.getElementById("feedback").textContent = "";
 const opts = document.getElementById("opts");
 opts.innerHTML = "";
-q.o.forEach((text,i)=>{
+const order = shuffle(q.o.map((text,i)=>({text,ok:i===q.a})));
+order.forEach((item,i)=>{
 const b = document.createElement("button");
-b.className = "opt"; b.textContent = ["A","B","C","D"][i]+"．"+text;
-b.onclick = ()=>answer(i,b);
+b.className = "opt"; b.textContent = ["A","B","C","D"][i]+"．"+item.text;
+if(item.ok) b.dataset.ok = "1";
+b.onclick = ()=>answer(item.ok,b);
 opts.appendChild(b);
 });
 }
@@ -198,9 +200,9 @@ locked = true;
 const q = pool[idx];
 const buttons = document.querySelectorAll(".opt");
 buttons.forEach(b=>b.disabled=true);
-buttons[q.a].classList.add("correct");
+buttons.forEach(b=>{ if(b.dataset.ok) b.classList.add("correct"); });
 answered[turn]++;
-if(i===q.a){
+if(i){
 streak[turn]++; correct[turn]++;
 const gain = 10 + (streak[turn]>=3? 5: 0);
 score[turn] += gain;
