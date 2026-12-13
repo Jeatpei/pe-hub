@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二年級雨天答題競賽</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(180deg,#bfe3ff,#eaf7ff);color:#17324a;min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  ruby{ruby-position:over}
+  rt{font-size:.42em;color:#486581;font-weight:600;letter-spacing:.02em}
+  .wrap{max-width:1080px;margin:0 auto;padding:16px}
+  h1{font-size:clamp(30px,6vw,52px);text-align:center;margin:10px 0 4px}
+  .sub{text-align:center;font-size:clamp(17px,3vw,23px);margin:0 0 14px;color:#33566e}
+  .timerbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0 18px;font-size:20px;font-weight:700}
+  .timerbar button{font-size:20px;font-weight:800;padding:10px 22px;border-radius:999px;border:3px solid #7fb3d9;background:#fff;color:#17324a}
+  .timerbar button.on{background:#ffcf4d;border-color:#e8a400}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{border:0;border-radius:24px;padding:22px 18px;text-align:left;color:#17324a;box-shadow:0 6px 0 rgba(23,50,74,.18);transition:transform .08s}
+  .card:active{transform:translateY(4px)}
+  .card .icon{font-size:54px;line-height:1}
+  .card .name{font-size:32px;font-weight:900;margin:8px 0 4px}
+  .card .desc{font-size:19px;line-height:1.5;color:#33566e}
+  .c1{background:#ffe3e3}.c2{background:#ffe9c9}.c3{background:#dff5d2}.c4{background:#fff3b8}.c5{background:#d6f0ff}.c6{background:#eadcff}
+  .hidden{display:none!important}
+  .topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+  .back{font-size:20px;font-weight:800;border:3px solid #7fb3d9;background:#fff;border-radius:999px;padding:10px 20px}
+  .clock{font-size:clamp(28px,6vw,44px);font-weight:900;background:#17324a;color:#fff;border-radius:16px;padding:4px 22px;font-variant-numeric:tabular-nums}
+  .clock.low{background:#d64545}
+  .gtitle{font-size:clamp(24px,5vw,38px);font-weight:900}
+  .scores{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+  .team{border-radius:20px;padding:12px 16px;text-align:center;border:5px solid transparent;background:#fff}
+  .team.red{background:#ffe3e3}.team.blue{background:#dbeafe}
+  .team.turn{border-color:#ffb300;box-shadow:0 0 0 4px #ffe9a8}
+  .team .tname{font-size:24px;font-weight:900}
+  .team .tscore{font-size:44px;font-weight:900;line-height:1.1}
+  .team .tturn{font-size:18px;font-weight:800;color:#b36b00;min-height:24px}
+  .stage{background:rgba(255,255,255,.82);border-radius:24px;padding:18px;margin:10px 0;min-height:150px}
+  .lane{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:34px}
+  .track{position:relative;flex:1;height:34px;background:#e8eef3;border-radius:999px;overflow:hidden}
+  .fill{height:100%;border-radius:999px;transition:width .6s}
+  .fill.red{background:#f26d6d}.fill.blue{background:#5b9bd5}
+  .runner{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:30px;transition:left .6s}
+  .ropewrap{text-align:center;font-size:40px;padding:8px 0}
+  .rope{position:relative;height:16px;background:repeating-linear-gradient(90deg,#b07a45 0 14px,#96622f 14px 28px);border-radius:999px;margin:18px 8px}
+  .flag{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:42px;transition:left .6s}
+  .centerline{text-align:center;font-weight:800;color:#486581}
+  .balloons{display:flex;justify-content:space-around;align-items:flex-end;min-height:130px}
+  .balloon{text-align:center;transition:font-size .5s;line-height:1}
+  .icons{font-size:34px;letter-spacing:4px;min-height:44px;word-break:break-all}
+  .hpbar{height:30px;background:#e8eef3;border-radius:999px;overflow:hidden}
+  .hpfill{height:100%;background:linear-gradient(90deg,#8e6cc8,#c39bd3);transition:width .6s}
+  .qbox{background:#fff;border-radius:24px;padding:22px;margin:12px 0;box-shadow:0 6px 0 rgba(23,50,74,.12)}
+  .qmeta{font-size:18px;font-weight:800;color:#486581;margin-bottom:6px}
+  .qtext{font-size:clamp(30px,6.2vw,48px);font-weight:900;line-height:1.65}
+  .opts{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+  @media(min-width:760px){.opts{grid-template-columns:repeat(3,1fr)}}
+  .opt{font-size:clamp(26px,5vw,38px);font-weight:900;line-height:1.6;padding:20px 12px;border-radius:20px;border:4px solid #7fb3d9;background:#f4faff;color:#17324a;min-height:104px}
+  .opt:active{transform:scale(.98)}
+  .opt.right{background:#c9f2c0;border-color:#3d9970}
+  .opt.wrong{background:#ffd6d6;border-color:#d64545}
+  .opt:disabled{opacity:.92}
+  .feedback{min-height:56px;text-align:center;font-size:clamp(24px,5vw,36px);font-weight:900;padding:8px}
+  .overlay{position:fixed;inset:0;background:rgba(23,50,74,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}
+  .panel{background:#fff;border-radius:28px;padding:28px;max-width:640px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  .panel .big{font-size:clamp(34px,7vw,56px);font-weight:900;line-height:1.5}
+  .panel .mid{font-size:clamp(21px,4.5vw,30px);line-height:1.7;font-weight:700}
+  .panel button{font-size:24px;font-weight:900;border:0;border-radius:999px;padding:14px 30px;margin:8px;background:#ffcf4d;color:#17324a}
+  .panel button.alt{background:#dbeafe}
+  .foot{text-align:center;color:#486581;font-size:16px;margin:18px 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Lobby -->
+  <section id="lobby">
+    <h1>🌧️ 二年級雨天答題競賽</h1>
+    <p class="sub">紅隊、藍隊輪流答題。答對得分，連對有加分！</p>
+    <div class="timerbar" id="timerbar">
+      <span>一局時間：</span>
+      <button data-min="3">3 分鐘</button>
+      <button data-min="5" class="on">5 分鐘</button>
+      <button data-min="8">8 分鐘</button>
+    </div>
+    <div class="grid" id="cards"></div>
+    <p class="foot">題目全注音・原地就能玩・每 5 題有小活動休息</p>
+  </section>
+
+  <!-- Game -->
+  <section id="game" class="hidden">
+    <div class="topbar">
+      <button class="back" id="backBtn">⬅ 回大廳</button>
+      <div class="gtitle" id="gtitle"></div>
+      <div class="clock" id="clock">5:00</div>
+    </div>
+    <div class="scores">
+      <div class="team red" id="team0"><div class="tname">🔴 紅隊</div><div class="tscore" id="score0">0</div><div class="tturn" id="turn0"></div></div>
+      <div class="team blue" id="team1"><div class="tname">🔵 藍隊</div><div class="tscore" id="score1">0</div><div class="tturn" id="turn1"></div></div>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="qbox">
+      <div class="qmeta" id="qmeta"></div>
+      <div class="qtext" id="qtext"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  </section>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="panel" id="panel"></div></div>
+
+<script>
+"use strict";
+/* 題庫：漢字後直接接注音，顯示時轉成 ruby。選項第一個為正確答案，顯示時隨機洗牌。 */
+const QUESTIONS = [
+["國語","下ㄒㄧㄚˋ列ㄌㄧㄝˋ哪ㄋㄚˇ個˙ㄍㄜ字ㄗˋ是ㄕˋ木ㄇㄨˋ部ㄅㄨˋ？",["校ㄒㄧㄠˋ","江ㄐㄧㄤ","語ㄩˇ"]],
+["國語","「河ㄏㄜˊ」的˙ㄉㄜ部ㄅㄨˋ首ㄕㄡˇ是ㄕˋ什ㄕㄣˊ麼˙ㄇㄜ？",["水ㄕㄨㄟˇ部ㄅㄨˋ","木ㄇㄨˋ部ㄅㄨˋ","火ㄏㄨㄛˇ部ㄅㄨˋ"]],
+["國語","哪ㄋㄚˇ個˙ㄍㄜ詞ㄘˊ語ㄩˇ表ㄅㄧㄠˇ示ㄕˋ開ㄎㄞ心ㄒㄧㄣ？",["高ㄍㄠ興ㄒㄧㄥˋ","難ㄋㄢˊ過ㄍㄨㄛˋ","生ㄕㄥ氣ㄑㄧˋ"]],
+["國語","「跑ㄆㄠˇ」和ㄏㄢˋ哪ㄋㄚˇ個˙ㄍㄜ字ㄗˋ有ㄧㄡˇ關ㄍㄨㄢ？",["足ㄗㄨˊ","手ㄕㄡˇ","口ㄎㄡˇ"]],
+["國語","下ㄒㄧㄚˋ雨ㄩˇ要ㄧㄠˋ帶ㄉㄞˋ什ㄕㄣˊ麼˙ㄇㄜ？",["雨ㄩˇ傘ㄙㄢˇ","泳ㄩㄥˇ衣ㄧ","雪ㄒㄩㄝˇ人ㄖㄣˊ"]],
+["國語","「明ㄇㄧㄥˊ天ㄊㄧㄢ」是ㄕˋ指ㄓˇ哪ㄋㄚˇ一ㄧˋ天ㄊㄧㄢ？",["今ㄐㄧㄣ天ㄊㄧㄢ的˙ㄉㄜ下ㄒㄧㄚˋ一ㄧˋ天ㄊㄧㄢ","昨ㄗㄨㄛˊ天ㄊㄧㄢ","去ㄑㄩˋ年ㄋㄧㄢˊ"]],
+["國語","哪ㄋㄚˇ一ㄧˊ句ㄐㄩˋ話ㄏㄨㄚˋ最ㄗㄨㄟˋ有ㄧㄡˇ禮ㄌㄧˇ貌ㄇㄠˋ？",["請ㄑㄧㄥˇ，謝ㄒㄧㄝˋ謝˙ㄒㄧㄝ","快ㄎㄨㄞˋ一ㄧˋ點ㄉㄧㄢˇ","不ㄅㄨˋ要ㄧㄠˋ吵ㄔㄠˇ"]],
+["國語","「大ㄉㄚˋ」的˙ㄉㄜ相ㄒㄧㄤ反ㄈㄢˇ詞ㄘˊ是ㄕˋ什ㄕㄣˊ麼˙ㄇㄜ？",["小ㄒㄧㄠˇ","高ㄍㄠ","長ㄔㄤˊ"]],
+["國語","「快ㄎㄨㄞˋ」的˙ㄉㄜ相ㄒㄧㄤ反ㄈㄢˇ詞ㄘˊ是ㄕˋ什ㄕㄣˊ麼˙ㄇㄜ？",["慢ㄇㄢˋ","熱ㄖㄜˋ","亮ㄌㄧㄤˋ"]],
+["國語","書ㄕㄨ包ㄅㄠ裡ㄌㄧˇ通ㄊㄨㄥ常ㄔㄤˊ放ㄈㄤˋ什ㄕㄣˊ麼˙ㄇㄜ？",["課ㄎㄜˋ本ㄅㄣˇ","鍋ㄍㄨㄛ子˙ㄗ","枕ㄓㄣˇ頭ㄊㄡˊ"]],
+["國語","哪ㄋㄚˇ個˙ㄍㄜ是ㄕˋ顏ㄧㄢˊ色ㄙㄜˋ？",["紅ㄏㄨㄥˊ色ㄙㄜˋ","桌ㄓㄨㄛ子˙ㄗ","汽ㄑㄧˋ車ㄔㄜ"]],
+["國語","「謝ㄒㄧㄝˋ謝˙ㄒㄧㄝ」通ㄊㄨㄥ常ㄔㄤˊ在ㄗㄞˋ什ㄕㄣˊ麼˙ㄇㄜ時ㄕˊ候ㄏㄡˋ說ㄕㄨㄛ？",["受ㄕㄡˋ到ㄉㄠˋ幫ㄅㄤ忙ㄇㄤˊ時ㄕˊ","睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ時ㄕˊ","跑ㄆㄠˇ步ㄅㄨˋ時ㄕˊ"]],
+["國語","哪ㄋㄚˇ個˙ㄍㄜ字ㄗˋ和ㄏㄜˊ「水ㄕㄨㄟˇ」有ㄧㄡˇ關ㄍㄨㄢ？",["海ㄏㄞˇ","山ㄕㄢ","石ㄕˊ"]],
+["國語","學ㄒㄩㄝˊ校ㄒㄧㄠˋ裡ㄌㄧˇ，誰ㄕㄨㄟˊ教ㄐㄧㄠˋ我ㄨㄛˇ們˙ㄇㄣ讀ㄉㄨˊ書ㄕㄨ？",["老ㄌㄠˇ師ㄕ","醫ㄧ生ㄕㄥ","司ㄙ機ㄐㄧ"]],
+["國語","哪ㄋㄚˇ個˙ㄍㄜ詞ㄘˊ語ㄩˇ是ㄕˋ動ㄉㄨㄥˋ作ㄗㄨㄛˋ？",["跳ㄊㄧㄠˋ","桌ㄓㄨㄛ子˙ㄗ","蘋ㄆㄧㄥˊ果ㄍㄨㄛˇ"]],
+["國語","「上ㄕㄤˋ」的˙ㄉㄜ相ㄒㄧㄤ反ㄈㄢˇ詞ㄘˊ是ㄕˋ什ㄕㄣˊ麼˙ㄇㄜ？",["下ㄒㄧㄚˋ","左ㄗㄨㄛˇ","前ㄑㄧㄢˊ"]],
+["數學","25＋17＝？",["42","32","52"]],
+["數學","63－28＝？",["35","45","25"]],
+["數學","8＋9＋7＝？",["24","23","25"]],
+["數學","50－19＝？",["31","39","21"]],
+["數學","三ㄙㄢ乘ㄔㄥˊ以ㄧˇ四ㄙˋ等ㄉㄥˇ於ㄩˊ多ㄉㄨㄛ少ㄕㄠˇ？",["12","7","34"]],
+["數學","五ㄨˇ乘ㄔㄥˊ以ㄧˇ六ㄌㄧㄡˋ等ㄉㄥˇ於ㄩˊ多ㄉㄨㄛ少ㄕㄠˇ？",["30","25","56"]],
+["數學","二ㄦˋ乘ㄔㄥˊ以ㄧˇ九ㄐㄧㄡˇ等ㄉㄥˇ於ㄩˊ多ㄉㄨㄛ少ㄕㄠˇ？",["18","16","29"]],
+["數學","七ㄑㄧ乘ㄔㄥˊ以ㄧˇ三ㄙㄢ等ㄉㄥˇ於ㄩˊ多ㄉㄨㄛ少ㄕㄠˇ？",["21","18","73"]],
+["數學","100－45＝？",["55","65","45"]],
+["數學","46＋38＝？",["84","74","94"]],
+["數學","72－36＝？",["36","46","26"]],
+["數學","9＋9＋9＝？",["27","18","99"]],
+["數學","一ㄧˊ盒ㄏㄜˊ有ㄧㄡˇ6顆ㄎㄜ糖ㄊㄤˊ，3盒ㄏㄜˊ共ㄍㄨㄥˋ幾ㄐㄧˇ顆ㄎㄜ？",["18顆ㄎㄜ","9顆ㄎㄜ","63顆ㄎㄜ"]],
+["數學","小ㄒㄧㄠˇ明ㄇㄧㄥˊ有ㄧㄡˇ50元ㄩㄢˊ，買ㄇㄞˇ鉛ㄑㄧㄢ筆ㄅㄧˇ12元ㄩㄢˊ，剩ㄕㄥˋ多ㄉㄨㄛ少ㄕㄠˇ元ㄩㄢˊ？",["38元ㄩㄢˊ","42元ㄩㄢˊ","62元ㄩㄢˊ"]],
+["數學","鐘ㄓㄨㄥ面ㄇㄧㄢˋ短ㄉㄨㄢˇ針ㄓㄣ指ㄓˇ7，長ㄔㄤˊ針ㄓㄣ指ㄓˇ12，是ㄕˋ幾ㄐㄧˇ點ㄉㄧㄢˇ？",["7點ㄉㄧㄢˇ","12點ㄉㄧㄢˇ","7點ㄉㄧㄢˇ半ㄅㄢˋ"]],
+["數學","1小ㄒㄧㄠˇ時ㄕˊ是ㄕˋ幾ㄐㄧˇ分ㄈㄣ？",["60分ㄈㄣ","30分ㄈㄣ","100分ㄈㄣ"]],
+["數學","哪ㄋㄚˇ個˙ㄍㄜ數ㄕㄨˋ字ㄗˋ最ㄗㄨㄟˋ大ㄉㄚˋ？",["98","89","79"]],
+["數學","34和ㄏㄜˊ43，哪ㄋㄚˇ個˙ㄍㄜ比ㄅㄧˇ較ㄐㄧㄠˋ小ㄒㄧㄠˇ？",["34","43","一ㄧˊ樣ㄧㄤˋ大ㄉㄚˋ"]],
+["數學","10個˙ㄍㄜ一ㄧˊ元ㄩㄢˊ是ㄕˋ多ㄉㄨㄛ少ㄕㄠˇ元ㄩㄢˊ？",["10元ㄩㄢˊ","1元ㄩㄢˊ","100元ㄩㄢˊ"]],
+["數學","一ㄧˋ週ㄓㄡ有ㄧㄡˇ幾ㄐㄧˇ天ㄊㄧㄢ？",["7天ㄊㄧㄢ","5天ㄊㄧㄢ","10天ㄊㄧㄢ"]],
+["生活","過ㄍㄨㄛˋ馬ㄇㄚˇ路ㄌㄨˋ要ㄧㄠˋ看ㄎㄢˋ什ㄕㄣˊ麼˙ㄇㄜ燈ㄉㄥ？",["紅ㄏㄨㄥˊ綠ㄌㄩˋ燈ㄉㄥ","路ㄌㄨˋ燈ㄉㄥ","檯ㄊㄞˊ燈ㄉㄥ"]],
+["生活","地ㄉㄧˋ震ㄓㄣˋ時ㄕˊ，先ㄒㄧㄢ做ㄗㄨㄛˋ什ㄕㄣˊ麼˙ㄇㄜ？",["趴ㄆㄚ下ㄒㄧㄚˋ護ㄏㄨˋ頭ㄊㄡˊ","跑ㄆㄠˇ到ㄉㄠˋ窗ㄔㄨㄤ邊ㄅㄧㄢ","躲ㄉㄨㄛˇ進ㄐㄧㄣˋ電ㄉㄧㄢˋ梯ㄊㄧ"]],
+["生活","植ㄓˊ物ㄨˋ需ㄒㄩ要ㄧㄠˋ什ㄕㄣˊ麼˙ㄇㄜ才ㄘㄞˊ能ㄋㄥˊ長ㄔㄤˇ大ㄉㄚˋ？",["陽ㄧㄤˊ光ㄍㄨㄤ和ㄏㄜˊ水ㄕㄨㄟˇ","糖ㄊㄤˊ果ㄍㄨㄛˇ","電ㄉㄧㄢˋ視ㄕˋ"]],
+["生活","哪ㄋㄚˇ種ㄓㄨㄥˇ動ㄉㄨㄥˋ物ㄨˋ會ㄏㄨㄟˋ飛ㄈㄟ？",["鳥ㄋㄧㄠˇ","魚ㄩˊ","狗ㄍㄡˇ"]],
+["生活","魚ㄩˊ用ㄩㄥˋ什ㄕㄣˊ麼˙ㄇㄜ呼ㄏㄨ吸ㄒㄧ？",["鰓ㄙㄞ","鼻ㄅㄧˊ子˙ㄗ","耳ㄦˇ朵˙ㄉㄨㄛ"]],
+["生活","春ㄔㄨㄣ天ㄊㄧㄢ常ㄔㄤˊ見ㄐㄧㄢˋ什ㄕㄣˊ麼˙ㄇㄜ？",["花ㄏㄨㄚ開ㄎㄞ","結ㄐㄧㄝˊ冰ㄅㄧㄥ","下ㄒㄧㄚˋ雪ㄒㄩㄝˇ"]],
+["生活","垃ㄌㄜˋ圾ㄙㄜˋ應ㄧㄥ該ㄍㄞ丟ㄉㄧㄡ到ㄉㄠˋ哪ㄋㄚˇ裡ㄌㄧˇ？",["垃ㄌㄜˋ圾ㄙㄜˋ桶ㄊㄨㄥˇ","地ㄉㄧˋ上ㄕㄤˋ","河ㄏㄜˊ裡ㄌㄧˇ"]],
+["生活","看ㄎㄢˋ到ㄉㄠˋ陌ㄇㄛˋ生ㄕㄥ人ㄖㄣˊ給ㄍㄟˇ糖ㄊㄤˊ，應ㄧㄥ該ㄍㄞ怎ㄗㄣˇ麼˙ㄇㄜ做ㄗㄨㄛˋ？",["不ㄅㄨˋ拿ㄋㄚˊ，告ㄍㄠˋ訴ㄙㄨˋ老ㄌㄠˇ師ㄕ","馬ㄇㄚˇ上ㄕㄤˋ吃ㄔ","跟ㄍㄣ他ㄊㄚ走ㄗㄡˇ"]],
+["生活","哪ㄋㄚˇ個˙ㄍㄜ是ㄕˋ交ㄐㄧㄠ通ㄊㄨㄥ工ㄍㄨㄥ具ㄐㄩˋ？",["公ㄍㄨㄥ車ㄔㄜ","書ㄕㄨ桌ㄓㄨㄛ","雨ㄩˇ傘ㄙㄢˇ"]],
+["生活","太ㄊㄞˋ陽ㄧㄤˊ從ㄘㄨㄥˊ哪ㄋㄚˇ一ㄧˋ邊ㄅㄧㄢ升ㄕㄥ起ㄑㄧˇ？",["東ㄉㄨㄥ邊ㄅㄧㄢ","西ㄒㄧ邊ㄅㄧㄢ","北ㄅㄟˇ邊ㄅㄧㄢ"]],
+["生活","冰ㄅㄧㄥ遇ㄩˋ熱ㄖㄜˋ會ㄏㄨㄟˋ變ㄅㄧㄢˋ成ㄔㄥˊ什ㄕㄣˊ麼˙ㄇㄜ？",["水ㄕㄨㄟˇ","石ㄕˊ頭ㄊㄡˊ","木ㄇㄨˋ頭ㄊㄡˊ"]],
+["生活","哪ㄋㄚˇ個˙ㄍㄜ地ㄉㄧˋ方ㄈㄤ可ㄎㄜˇ以ㄧˇ借ㄐㄧㄝˋ書ㄕㄨ？",["圖ㄊㄨˊ書ㄕㄨ館ㄍㄨㄢˇ","廚ㄔㄨˊ房ㄈㄤˊ","浴ㄩˋ室ㄕˋ"]],
+["生活","打ㄉㄚˇ雷ㄌㄟˊ下ㄒㄧㄚˋ雨ㄩˇ時ㄕˊ，不ㄅㄨˋ要ㄧㄠˋ站ㄓㄢˋ在ㄗㄞˋ哪ㄋㄚˇ裡ㄌㄧˇ？",["大ㄉㄚˋ樹ㄕㄨˋ下ㄒㄧㄚˋ","教ㄐㄧㄠˋ室ㄕˋ裡ㄌㄧˇ","屋ㄨ簷ㄧㄢˊ下ㄒㄧㄚˋ"]],
+["生活","蜜ㄇㄧˋ蜂ㄈㄥ採ㄘㄞˇ什ㄕㄣˊ麼˙ㄇㄜ做ㄗㄨㄛˋ蜂ㄈㄥ蜜ㄇㄧˋ？",["花ㄏㄨㄚ蜜ㄇㄧˋ","牛ㄋㄧㄡˊ奶ㄋㄞˇ","果ㄍㄨㄛˇ汁ㄓ"]],
+["生活","哪ㄋㄚˇ個˙ㄍㄜ季ㄐㄧˋ節ㄐㄧㄝˊ最ㄗㄨㄟˋ熱ㄖㄜˋ？",["夏ㄒㄧㄚˋ天ㄊㄧㄢ","冬ㄉㄨㄥ天ㄊㄧㄢ","秋ㄑㄧㄡ天ㄊㄧㄢ"]],
+["生活","洗ㄒㄧˇ手ㄕㄡˇ要ㄧㄠˋ用ㄩㄥˋ什ㄕㄣˊ麼˙ㄇㄜ？",["肥ㄈㄟˊ皂ㄗㄠˋ和ㄏㄜˊ水ㄕㄨㄟˇ","沙ㄕㄚ子˙ㄗ","泥ㄋㄧˊ土ㄊㄨˇ"]],
+["健康體育","運ㄩㄣˋ動ㄉㄨㄥˋ前ㄑㄧㄢˊ要ㄧㄠˋ先ㄒㄧㄢ做ㄗㄨㄛˋ什ㄕㄣˊ麼˙ㄇㄜ？",["暖ㄋㄨㄢˇ身ㄕㄣ","睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ","吃ㄔ大ㄉㄚˋ餐ㄘㄢ"]],
+["健康體育","運ㄩㄣˋ動ㄉㄨㄥˋ後ㄏㄡˋ口ㄎㄡˇ渴ㄎㄜˇ，要ㄧㄠˋ喝ㄏㄜ什ㄕㄣˊ麼˙ㄇㄜ？",["水ㄕㄨㄟˇ","汽ㄑㄧˋ水ㄕㄨㄟˇ","不ㄅㄨˋ喝ㄏㄜ水ㄕㄨㄟˇ"]],
+["健康體育","哪ㄋㄚˇ種ㄓㄨㄥˇ食ㄕˊ物ㄨˋ對ㄉㄨㄟˋ身ㄕㄣ體ㄊㄧˇ好ㄏㄠˇ？",["蔬ㄕㄨ菜ㄘㄞˋ","糖ㄊㄤˊ果ㄍㄨㄛˇ","薯ㄕㄨˇ條ㄊㄧㄠˊ"]],
+["健康體育","刷ㄕㄨㄚ牙ㄧㄚˊ可ㄎㄜˇ以ㄧˇ保ㄅㄠˇ護ㄏㄨˋ什ㄕㄣˊ麼˙ㄇㄜ？",["牙ㄧㄚˊ齒ㄔˇ","頭ㄊㄡˊ髮ㄈㄚˇ","指ㄓˇ甲ㄐㄧㄚˇ"]],
+["健康體育","跑ㄆㄠˇ步ㄅㄨˋ跌ㄉㄧㄝ倒ㄉㄠˇ受ㄕㄡˋ傷ㄕㄤ，要ㄧㄠˋ怎ㄗㄣˇ麼˙ㄇㄜ做ㄗㄨㄛˋ？",["告ㄍㄠˋ訴ㄙㄨˋ老ㄌㄠˇ師ㄕ","繼ㄐㄧˋ續ㄒㄩˋ跑ㄆㄠˇ","躲ㄉㄨㄛˇ起ㄑㄧˇ來ㄌㄞˊ"]],
+["健康體育","每ㄇㄟˇ天ㄊㄧㄢ睡ㄕㄨㄟˋ好ㄏㄠˇ覺ㄐㄧㄠˋ有ㄧㄡˇ什ㄕㄣˊ麼˙ㄇㄜ幫ㄅㄤ忙ㄇㄤˊ？",["長ㄔㄤˇ大ㄉㄚˋ有ㄧㄡˇ精ㄐㄧㄥ神ㄕㄣˊ","變ㄅㄧㄢˋ矮ㄞˇ","沒ㄇㄟˊ有ㄧㄡˇ用ㄩㄥˋ"]],
+["健康體育","跳ㄊㄧㄠˋ繩ㄕㄥˊ時ㄕˊ，繩ㄕㄥˊ子˙ㄗ要ㄧㄠˋ怎ㄗㄣˇ麼˙ㄇㄜ轉ㄓㄨㄢˇ？",["從ㄘㄨㄥˊ頭ㄊㄡˊ上ㄕㄤˋ繞ㄖㄠˋ過ㄍㄨㄛˋ腳ㄐㄧㄠˇ下ㄒㄧㄚˋ","只ㄓˇ轉ㄓㄨㄢˇ一ㄧˋ邊ㄅㄧㄢ","放ㄈㄤˋ在ㄗㄞˋ地ㄉㄧˋ上ㄕㄤˋ"]],
+["健康體育","哪ㄋㄚˇ個˙ㄍㄜ運ㄩㄣˋ動ㄉㄨㄥˋ要ㄧㄠˋ用ㄩㄥˋ球ㄑㄧㄡˊ拍ㄆㄞ？",["羽ㄩˇ球ㄑㄧㄡˊ","跳ㄊㄧㄠˋ繩ㄕㄥˊ","跑ㄆㄠˇ步ㄅㄨˋ"]],
+["健康體育","眼ㄧㄢˇ睛ㄐㄧㄥ累ㄌㄟˋ了˙ㄌㄜ，要ㄧㄠˋ怎ㄗㄣˇ麼˙ㄇㄜ做ㄗㄨㄛˋ？",["休ㄒㄧㄡ息ㄒㄧˊ看ㄎㄢˋ遠ㄩㄢˇ方ㄈㄤ","一ㄧˋ直ㄓˊ看ㄎㄢˋ手ㄕㄡˇ機ㄐㄧ","用ㄩㄥˋ力ㄌㄧˋ揉ㄖㄡˊ眼ㄧㄢˇ睛ㄐㄧㄥ"]],
+["健康體育","咳ㄎㄜˊ嗽ㄙㄡˋ時ㄕˊ要ㄧㄠˋ怎ㄗㄣˇ麼˙ㄇㄜ做ㄗㄨㄛˋ？",["遮ㄓㄜ住ㄓㄨˋ口ㄎㄡˇ鼻ㄅㄧˊ","對ㄉㄨㄟˋ著˙ㄓㄜ同ㄊㄨㄥˊ學ㄒㄩㄝˊ咳ㄎㄜˊ","大ㄉㄚˋ聲ㄕㄥ喊ㄏㄢˇ"]],
+["健康體育","平ㄆㄧㄥˊ衡ㄏㄥˊ站ㄓㄢˋ立ㄌㄧˋ時ㄕˊ，眼ㄧㄢˇ睛ㄐㄧㄥ看ㄎㄢˋ哪ㄋㄚˇ裡ㄌㄧˇ比ㄅㄧˇ較ㄐㄧㄠˋ穩ㄨㄣˇ？",["前ㄑㄧㄢˊ方ㄈㄤ一ㄧˊ點ㄉㄧㄢˇ","閉ㄅㄧˋ著˙ㄓㄜ眼ㄧㄢˇ睛ㄐㄧㄥ跳ㄊㄧㄠˋ","一ㄧˋ直ㄓˊ轉ㄓㄨㄢˇ圈ㄑㄨㄢ"]],
+["健康體育","運ㄩㄣˋ動ㄉㄨㄥˋ時ㄕˊ穿ㄔㄨㄢ什ㄕㄣˊ麼˙ㄇㄜ鞋ㄒㄧㄝˊ比ㄅㄧˇ較ㄐㄧㄠˋ安ㄢ全ㄑㄩㄢˊ？",["運ㄩㄣˋ動ㄉㄨㄥˋ鞋ㄒㄧㄝˊ","拖ㄊㄨㄛ鞋ㄒㄧㄝˊ","高ㄍㄠ跟ㄍㄣ鞋ㄒㄧㄝˊ"]]
+];
+
+const GAMES = [
+ {id:"rope", icon:"🪢", name:"注音拔河", desc:"答對就把繩子拉向自己隊！", cls:"c1"},
+ {id:"balloon", icon:"🎈", name:"氣球爆爆答", desc:"答對氣球變大，看誰先爆！", cls:"c2"},
+ {id:"race", icon:"🐰", name:"動物賽跑答題", desc:"答對小動物往前跑！", cls:"c3"},
+ {id:"treasure", icon:"🧰", name:"寶箱探險", desc:"答對一步步打開寶箱！", cls:"c4"},
+ {id:"fishing", icon:"🎣", name:"釣魚大賽", desc:"答對釣到一條魚！", cls:"c5"},
+ {id:"castle", icon:"🏰", name:"城堡守衛", desc:"答對攻擊對方城堡！", cls:"c6"}
+];
+const BREAKS = [
+ ["🧘 伸ㄕㄣ展ㄓㄢˇ時ㄕˊ間ㄐㄧㄢ","雙ㄕㄨㄤ手ㄕㄡˇ舉ㄐㄩˇ高ㄍㄠ，慢ㄇㄢˋ慢ㄇㄢˋ伸ㄕㄣ懶ㄌㄢˇ腰ㄧㄠ"],
+ ["👣 原ㄩㄢˊ地ㄉㄧˋ踏ㄊㄚˋ步ㄅㄨˋ","原ㄩㄢˊ地ㄉㄧˋ踏ㄊㄚˋ步ㄅㄨˋ，數ㄕㄨˇ到ㄉㄠˋ二ㄦˋ十ㄕˊ"],
+ ["🦩 平ㄆㄧㄥˊ衡ㄏㄥˊ站ㄓㄢˋ立ㄌㄧˋ","單ㄉㄢ腳ㄐㄧㄠˇ站ㄓㄢˋ好ㄏㄠˇ，雙ㄕㄨㄤ手ㄕㄡˇ打ㄉㄚˇ開ㄎㄞ"],
+ ["🌬️ 深ㄕㄣ呼ㄏㄨ吸ㄒㄧ","吸ㄒㄧ氣ㄑㄧˋ、吐ㄊㄨˇ氣ㄑㄧˋ，慢ㄇㄢˋ慢ㄇㄢˋ來ㄌㄞˊ三ㄙㄢ次ㄘˋ"],
+ ["🙆 肩ㄐㄧㄢ膀ㄅㄤˇ放ㄈㄤˋ鬆ㄙㄨㄥ","轉ㄓㄨㄢˇ轉ㄓㄨㄢˇ肩ㄐㄧㄢ膀ㄅㄤˇ，搖ㄧㄠˊ搖ㄧㄠˊ頭ㄊㄡˊ"]
+];
+
+const $ = id => document.getElementById(id);
+let minutes = 5;
+let S = null; // game state
+let tick = null, breakTick = null;
+
+function ruby(s){
+  return s.replace(/([\u4e00-\u9fff])([ㄅ-ㄩˊˇˋ˙]+)/g, "<ruby>$1<rt>$2</rt></ruby>");
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* Lobby */
+GAMES.forEach(g=>{
+  const b=document.createElement("button");
+  b.className="card "+g.cls;
+  b.innerHTML=`<div class="icon">${g.icon}</div><div class="name">${g.name}</div><div class="desc">${g.desc}</div>`;
+  b.onclick=()=>startGame(g);
+  $("cards").appendChild(b);
+});
+$("timerbar").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-min]"); if(!b) return;
+  minutes=+b.dataset.min;
+  document.querySelectorAll("#timerbar button").forEach(x=>x.classList.toggle("on",x===b));
+});
+$("backBtn").onclick=()=>{ stopAll(); $("game").classList.add("hidden"); $("lobby").classList.remove("hidden"); };
+
+function stopAll(){ clearInterval(tick); clearInterval(breakTick); tick=breakTick=null; $("overlay").classList.add("hidden"); }
+
+function startGame(g){
+  stopAll();
+  S={game:g, turn:0, scores:[0,0], streak:[0,0], correct:[0,0], attempts:[0,0],
+     progress:[0,0], answered:0, queue:shuffle(QUESTIONS.map((_,i)=>i)), qi:0,
+     remain:minutes*60, paused:false, locked:false, over:false};
+  $("lobby").classList.add("hidden"); $("game").classList.remove("hidden");
+  $("gtitle").textContent=g.icon+" "+g.name;
+  renderScore(); renderStage(); nextQuestion(); renderClock();
+  tick=setInterval(()=>{
+    if(S.paused||S.over) return;
+    S.remain--; renderClock();
+    if(S.remain<=0) endGame();
+  },1000);
+}
+function renderClock(){
+  const m=Math.floor(Math.max(0,S.remain)/60), s=Math.max(0,S.remain)%60;
+  $("clock").textContent=m+":"+String(s).padStart(2,"0");
+  $("clock").classList.toggle("low",S.remain<=30);
+}
+function renderScore(){
+  for(let t=0;t<2;t++){
+    $("score"+t).textContent=S.scores[t];
+    $("team"+t).classList.toggle("turn",S.turn===t&&!S.over);
+    $("turn"+t).textContent=(S.turn===t&&!S.over)?"👉 輪到你們答題！":"";
+  }
+}
+function pct(v,max){ return Math.min(100,Math.round(v/max*100)); }
+function renderStage(){
+  const [a,b]=S.progress, el=$("stage"), id=S.game.id;
+  if(id==="rope"){
+    const pos=50+Math.max(-42,Math.min(42,(a-b)*4));
+    el.innerHTML=`<div class="ropewrap">🔴 紅隊　🪢　藍隊 🔵</div>
+      <div class="rope"><div class="flag" style="left:${pos}%">🚩</div></div>
+      <div class="centerline">旗子被拉到哪一邊，哪一隊就領先！</div>`;
+  }else if(id==="balloon"){
+    const sa=54+Math.min(90,a*7), sb=54+Math.min(90,b*7);
+    el.innerHTML=`<div class="balloons">
+      <div class="balloon" style="font-size:${sa}px">🎈<div style="font-size:20px;font-weight:900">紅隊 ${a}</div></div>
+      <div class="balloon" style="font-size:${sb}px">🎈<div style="font-size:20px;font-weight:900">藍隊 ${b}</div></div></div>`;
+  }else if(id==="race"){
+    el.innerHTML=[["🐰","red",a],["🐢","blue",b]].map(([icon,cls,v])=>
+      `<div class="lane"><div class="track"><div class="fill ${cls}" style="width:${pct(v,14)}%"></div>
+       <div class="runner" style="left:${Math.max(4,pct(v,14))}%">${icon}</div></div><div>🏁</div></div>`).join("");
+  }else if(id==="treasure"){
+    const steps=v=>"👣".repeat(Math.min(10,v))+"🧰";
+    el.innerHTML=`<div style="font-size:22px;font-weight:900">🔴 紅隊</div><div class="icons">${steps(a)}</div>
+      <div style="font-size:22px;font-weight:900">🔵 藍隊</div><div class="icons">${steps(b)}</div>`;
+  }else if(id==="fishing"){
+    el.innerHTML=`<div style="font-size:22px;font-weight:900">🔴 紅隊釣到 ${a} 條</div><div class="icons">${"🐟".repeat(Math.min(14,a))||"🌊"}</div>
+      <div style="font-size:22px;font-weight:900">🔵 藍隊釣到 ${b} 條</div><div class="icons">${"🐠".repeat(Math.min(14,b))||"🌊"}</div>`;
+  }else{ // castle: progress = hits dealt; HP shown per castle
+    const hpA=Math.max(0,100-b*10), hpB=Math.max(0,100-a*10);
+    el.innerHTML=`<div style="font-size:22px;font-weight:900">🏰 紅隊城堡 HP ${hpA}</div>
+      <div class="hpbar"><div class="hpfill" style="width:${hpA}%"></div></div>
+      <div style="font-size:22px;font-weight:900;margin-top:12px">🏰 藍隊城堡 HP ${hpB}</div>
+      <div class="hpbar"><div class="hpfill" style="width:${hpB}%"></div></div>`;
+  }
+}
+function nextQuestion(){
+  if(S.over) return;
+  if(S.qi>=S.queue.length){ endGame(); return; }
+  const [subject,q,opts]=QUESTIONS[S.queue[S.qi]];
+  S.current={subject,q,correct:opts[0]};
+  $("qmeta").textContent=`第 ${S.answered+1} 題・${subject}・${S.turn===0?"🔴 紅隊":"🔵 藍隊"}答題`;
+  $("qtext").innerHTML=ruby(q);
+  $("feedback").textContent="";
+  const box=$("opts"); box.innerHTML="";
+  shuffle(opts).forEach(o=>{
+    const btn=document.createElement("button");
+    btn.className="opt"; btn.innerHTML=ruby(o); btn.dataset.val=o;
+    btn.onclick=()=>answer(btn,o);
+    box.appendChild(btn);
+  });
+  S.locked=false; renderScore();
+}
+function answer(btn,val){
+  if(S.locked||S.over||S.paused) return;
+  S.locked=true;
+  const t=S.turn, right=val===S.current.correct;
+  S.attempts[t]++; S.answered++; S.qi++;
+  document.querySelectorAll(".opt").forEach(x=>{
+    x.disabled=true;
+    if(x.dataset.val===S.current.correct) x.classList.add("right");
+  });
+  if(right){
+    S.correct[t]++; S.streak[t]++; S.progress[t]++;
+    const gain=10+(S.streak[t]>=3?5:0);
+    S.scores[t]+=gain;
+    $("feedback").innerHTML=`🎉 答對了！＋${gain} 分`+(S.streak[t]>=3?"（連對加分！）":"");
+  }else{
+    S.streak[t]=0; btn.classList.add("wrong");
+    $("feedback").innerHTML="💡 正確答案是："+ruby(S.current.correct);
+  }
+  renderScore(); renderStage();
+  setTimeout(()=>{
+    if(S.over) return;
+    S.turn=1-S.turn;
+    if(S.answered%5===0) showBreak(); else nextQuestion();
+  }, right?1100:2100);
+}
+function showBreak(){
+  S.paused=true;
+  const [title,desc]=BREAKS[Math.floor(Math.random()*BREAKS.length)];
+  let left=20;
+  const panel=$("panel");
+  const draw=()=>{ panel.innerHTML=`<div class="big">${ruby(title)}</div>
+    <div class="mid">${ruby(desc)}</div>
+    <div class="big">${left}</div>
+    <button id="skipBreak">繼續答題 ▶</button>`;
+    $("skipBreak").onclick=closeBreak; };
+  draw(); $("overlay").classList.remove("hidden");
+  breakTick=setInterval(()=>{ left--; if(left<=0) closeBreak(); else draw(); },1000);
+  function closeBreak(){
+    clearInterval(breakTick); breakTick=null;
+    $("overlay").classList.add("hidden"); S.paused=false;
+    if(!S.over) nextQuestion();
+  }
+}
+function endGame(){
+  if(S.over) return;
+  S.over=true; clearInterval(tick); clearInterval(breakTick);
+  renderScore();
+  const [a,b]=S.scores;
+  const winner=a===b?"🤝 平手！兩隊都好棒！":(a>b?"🏆 紅隊獲勝！":"🏆 藍隊獲勝！");
+  const acc=t=>S.attempts[t]?Math.round(S.correct[t]/S.attempts[t]*100):0;
+  $("panel").innerHTML=`<div class="big">${winner}</div>
+    <div class="mid">🔴 紅隊 ${a} 分（答對 ${S.correct[0]}/${S.attempts[0]}，${acc(0)}%）<br>
+    🔵 藍隊 ${b} 分（答對 ${S.correct[1]}/${S.attempts[1]}，${acc(1)}%）</div>
+    <button id="again">再玩一次 🔁</button>
+    <button class="alt" id="home">回大廳 🏠</button>`;
+  $("overlay").classList.remove("hidden");
+  $("again").onclick=()=>startGame(S.game);
+  $("home").onclick=()=>{ stopAll(); $("game").classList.add("hidden"); $("lobby").classList.remove("hidden"); };
+}
+</script>
+</body>
+</html>
