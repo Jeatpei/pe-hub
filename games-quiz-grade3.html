@@ -194,6 +194,30 @@ opts.appendChild(b);
 });
 }
 
+let audioCtx=null;
+function tone(freq,dur,type,delay,vol){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    const t0=audioCtx.currentTime+(delay||0);
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.18,t0);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t0); o.stop(t0+dur);
+  }catch(e){}
+}
+function playCorrect(streak){
+  tone(659,0.12,"sine",0); tone(880,0.14,"sine",0.1); tone(1318,0.22,"sine",0.2);
+  if(streak>=3){ tone(1568,0.25,"triangle",0.32,0.22); }
+}
+function playWrong(){
+  tone(220,0.22,"sawtooth",0,0.12); tone(165,0.32,"sawtooth",0.16,0.12);
+}
+function playFanfare(){
+  [523,659,784,1047].forEach((f,i)=>tone(f,0.28,"triangle",i*0.14,0.2));
+}
 function answer(i,btn){
 if(locked || timeLeft<=0) return;
 locked = true;
@@ -205,12 +229,12 @@ answered[turn]++;
 if(i){
 streak[turn]++; correct[turn]++;
 const gain = 10 + (streak[turn]>=3? 5: 0);
-score[turn] += gain;
+score[turn] += gain; playCorrect(streak[turn]);
 document.getElementById("feedback").textContent = "✅ 答對了！+"+gain+" 分";
 document.getElementById("feedback").style.color = "#81c784";
 } else {
 btn.classList.add("wrong");
-streak[turn] = 0;
+streak[turn] = 0; playWrong();
 document.getElementById("feedback").textContent = "❌ 正確答案是「"+q.o[q.a]+"」";
 document.getElementById("feedback").style.color = "#ef9a9a";
 }
@@ -235,6 +259,7 @@ if(timeLeft>0) showQuestion();
 }
 
 function endGame(){
+playFanfare();
 clearInterval(timerId);
 document.getElementById("gamePanel").classList.add("hidden");
 document.getElementById("movePanel").classList.add("hidden");
