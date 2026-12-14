@@ -298,6 +298,30 @@ function nextQuestion(){
   });
   S.locked=false; renderScore();
 }
+let audioCtx=null;
+function tone(freq,dur,type,delay,vol){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    const t0=audioCtx.currentTime+(delay||0);
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.18,t0);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t0); o.stop(t0+dur);
+  }catch(e){}
+}
+function playCorrect(streak){
+  tone(659,0.12,"sine",0); tone(880,0.14,"sine",0.1); tone(1318,0.22,"sine",0.2);
+  if(streak>=3){ tone(1568,0.25,"triangle",0.32,0.22); }
+}
+function playWrong(){
+  tone(220,0.22,"sawtooth",0,0.12); tone(165,0.32,"sawtooth",0.16,0.12);
+}
+function playFanfare(){
+  [523,659,784,1047].forEach((f,i)=>tone(f,0.28,"triangle",i*0.14,0.2));
+}
 function answer(btn,val){
   if(S.locked||S.over||S.paused) return;
   S.locked=true;
@@ -310,10 +334,10 @@ function answer(btn,val){
   if(right){
     S.correct[t]++; S.streak[t]++; S.progress[t]++;
     const gain=10+(S.streak[t]>=3?5:0);
-    S.scores[t]+=gain;
+    S.scores[t]+=gain; playCorrect(S.streak[t]);
     $("feedback").innerHTML=`🎉 答對了！＋${gain} 分`+(S.streak[t]>=3?"（連對加分！）":"");
   }else{
-    S.streak[t]=0; btn.classList.add("wrong");
+    S.streak[t]=0; btn.classList.add("wrong"); playWrong();
     $("feedback").innerHTML="💡 正確答案是："+ruby(S.current.correct);
   }
   renderScore(); renderStage();
@@ -343,7 +367,7 @@ function showBreak(){
 }
 function endGame(){
   if(S.over) return;
-  S.over=true; clearInterval(tick); clearInterval(breakTick);
+  S.over=true; playFanfare(); clearInterval(tick); clearInterval(breakTick);
   renderScore();
   const [a,b]=S.scores;
   const winner=a===b?"🤝 平手！兩隊都好棒！":(a>b?"🏆 紅隊獲勝！":"🏆 藍隊獲勝！");
