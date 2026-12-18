@@ -24,23 +24,23 @@ textarea{min-height:150px;line-height:1.6}
 /* 獎狀預覽：A4 橫式比例 */
 .cert{aspect-ratio:297/210;border-radius:6px;padding:4.5% 6%;text-align:center;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
 .cert .frame{border:4px double currentColor;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:3% 5%}
-.cert h2{font-size:clamp(30px,6vw,58px);letter-spacing:.35em;margin:.1em 0;text-indent:.35em}
-.cert .who{font-size:clamp(24px,4.4vw,42px);font-weight:800}
-.cert .body{font-size:clamp(17px,2.8vw,27px);line-height:1.9}
-.cert .foot{font-size:clamp(14px,2.2vw,21px);line-height:1.8;text-align:right}
+.cert h2{font-size:clamp(30px,6vw,58px);letter-spacing:.35em;margin:.1em 0;text-indent:.35em;overflow-wrap:anywhere;word-break:break-word}
+.cert .who{font-size:clamp(24px,4.4vw,42px);font-weight:800;line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
+.cert .body{font-size:clamp(17px,2.8vw,27px);line-height:1.9;overflow-wrap:anywhere;word-break:break-word}
+.cert .foot{font-size:clamp(14px,2.2vw,21px);line-height:1.8;text-align:right;overflow-wrap:anywhere;word-break:break-word}
 .t-blue{background:#fdfbf4;color:#1e3a5f;border:10px solid #1e3a5f;outline:3px solid var(--gold);outline-offset:-18px}
 .t-orange{background:#fff8ec;color:#9a4a00;border:10px solid #f59e0b;outline:3px solid #fdba74;outline-offset:-18px}
 .t-green{background:#f4fbf5;color:#14532d;border:10px solid #22c55e;outline:3px solid #86efac;outline-offset:-18px}
 /* 榮譽卡 */
 .hcard{max-width:560px;margin:auto;aspect-ratio:3/2;border-radius:20px;padding:6%;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4%}
-.hcard .star{font-size:52px}.hcard .who{font-size:clamp(26px,5vw,40px);font-weight:800}
-.hcard .msg{font-size:clamp(20px,3.6vw,30px);line-height:1.6}.hcard .from{font-size:17px;opacity:.85}
+.hcard .star{font-size:52px}.hcard .who{font-size:clamp(26px,5vw,40px);font-weight:800;line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
+.hcard .msg{font-size:clamp(20px,3.6vw,30px);line-height:1.6;overflow-wrap:anywhere;word-break:break-word}.hcard .from{font-size:17px;opacity:.85;overflow-wrap:anywhere;word-break:break-word}
 /* 抽籤 */
-#drawBox{font-size:clamp(38px,8vw,72px);font-weight:900;text-align:center;padding:34px 10px;background:#eff6ff;border:4px dashed var(--accent);border-radius:18px;min-height:150px}
-#drawn{font-size:18px;line-height:1.9;margin-top:12px}
+#drawBox{font-size:clamp(38px,8vw,72px);font-weight:900;text-align:center;padding:34px 10px;background:#eff6ff;border:4px dashed var(--accent);border-radius:18px;min-height:150px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+#drawn{font-size:18px;line-height:1.9;margin-top:12px;overflow-wrap:anywhere;word-break:break-word}
 .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:14px}
 .group{background:#eff6ff;border-radius:14px;padding:14px}.group h3{margin:0 0 8px;color:var(--blue)}
-.group li{font-size:20px;line-height:1.7}
+.group li{font-size:20px;line-height:1.7;overflow-wrap:anywhere;word-break:break-word}
 footer{padding:8px 20px 30px;text-align:center;color:#475569}
 /* 列印：只印成品，A4 橫式、安全邊距 */
 @page{size:A4 landscape;margin:10mm}
@@ -168,6 +168,10 @@ function renderCert(){
  $('vTitle').textContent=$('cTitleCustom').value.trim()||$('cTitle').value||'獎狀';
  $('vName').textContent=($('cName').value.trim()||'○○○')+' 同學';
  $('vBody').textContent=certText();
+ fitFont($('vTitle'),$('vTitle').textContent,[[6,'clamp(24px,4.6vw,44px)'],[10,'clamp(19px,3.6vw,34px)']]);
+ fitFont($('vName'),$('vName').textContent,[[8,'clamp(20px,3.6vw,34px)'],[12,'clamp(17px,3vw,28px)'],[18,'clamp(15px,2.6vw,24px)']]);
+ fitFont($('vBody'),$('vBody').textContent,[[50,'clamp(15px,2.4vw,23px)'],[80,'clamp(13px,2vw,19px)'],[120,'clamp(12px,1.8vw,17px)']]);
+ $('vBody').style.lineHeight=[...$('vBody').textContent].length>80?'1.6':'';
  $('cItemWrap').style.display=$('cTpl').value==='0'?'':'none';
  $('cCustomWrap').style.display=$('cTpl').value==='3'?'':'none';
  const d=$('cDate').value?new Date($('cDate').value+'T00:00:00'):null;
@@ -182,6 +186,8 @@ function cardData(){return{name:($('kName').value.trim()||'○○○')+' 同學'
  msg:$('kMsgCustom').value.trim()||$('kMsg').value||'今天的你很努力！',
  from:[$('kClass').value.trim(),$('kTeacher').value.trim()].filter(Boolean).join('・')};}
 function renderCard(){const d=cardData();$('kvName').textContent=d.name;$('kvMsg').textContent=d.msg;
+ fitFont($('kvName'),d.name,[[8,'clamp(21px,4vw,32px)'],[12,'clamp(18px,3.4vw,27px)'],[18,'clamp(16px,3vw,23px)']]);
+ fitFont($('kvMsg'),d.msg,[[16,'clamp(17px,3vw,25px)'],[30,'clamp(15px,2.6vw,21px)'],[60,'clamp(13px,2.2vw,18px)']]);
  $('kvFrom').textContent=d.from;$('cardView').className='hcard '+$('kTheme').value;}
 ['kName','kTheme','kMsg','kMsgCustom','kClass','kTeacher'].forEach(id=>$(id).addEventListener('input',renderCard));renderCard();
 function printCards(){const n=+$('kCopies').value,sheet=$('cardSheet');
@@ -195,8 +201,10 @@ function downloadCard(){const d=cardData(),c=document.createElement('canvas');c.
  const x=c.getContext('2d'),pal={'t-blue':['#fdfbf4','#1e3a5f'],'t-orange':['#fff8ec','#9a4a00'],'t-green':['#f4fbf5','#14532d']}[$('kTheme').value];
  x.fillStyle=pal[0];x.fillRect(0,0,1200,800);x.strokeStyle=pal[1];x.lineWidth=18;x.strokeRect(24,24,1152,752);
  x.fillStyle=pal[1];x.textAlign='center';x.font='110px sans-serif';x.fillText('⭐',600,210);
- x.font='bold 84px "PingFang TC","Microsoft JhengHei",sans-serif';x.fillText(d.name,600,380);
- x.font='58px "PingFang TC","Microsoft JhengHei",sans-serif';x.fillText(d.msg,600,520);
+ const fitCanvas=(text,base,weight)=>{let size=base;x.font=weight+' '+size+'px "PingFang TC","Microsoft JhengHei",sans-serif';
+  while(x.measureText(text).width>1040&&size>24){size-=4;x.font=weight+' '+size+'px "PingFang TC","Microsoft JhengHei",sans-serif';}};
+ fitCanvas(d.name,84,'bold');x.fillText(d.name,600,380);
+ fitCanvas(d.msg,58,'');x.fillText(d.msg,600,520);
  if(d.from){x.font='40px sans-serif';x.fillText(d.from,600,650);}
  const a=document.createElement('a');a.download='榮譽卡-'+d.name+'.png';a.href=c.toDataURL('image/png');a.click();}
 /* 抽籤分組 */
