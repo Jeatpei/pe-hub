@@ -157,6 +157,10 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));
  $('tab-'+b.dataset.tab).classList.add('on');});
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 長文自動縮字：超過字數門檻逐級縮小，沒超過清掉 inline 字級回復預設（小九 12/18 複驗退回補上） */
+function fitFont(el,text,steps){const len=[...String(text||'')].length;let size='';
+ for(const [min,fs] of steps){if(len>min)size=fs;}
+ el.style.fontSize=size;}
 /* 獎狀 */
 function certText(){
  const name=$('cName').value.trim()||'○○○',t=$('cTpl').value,item=$('cItem').value.trim()||'＿＿＿＿';
