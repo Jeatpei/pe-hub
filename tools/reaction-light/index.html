@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f172a"><title>手機反應燈</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:#0f172a;color:#fff;min-height:100dvh;display:flex;flex-direction:column}
+header{padding:12px 16px 4px;text-align:center}h1{margin:0;font-size:28px}.sub{opacity:.8;font-size:14px;margin-top:2px}
+#hud{display:flex;justify-content:space-around;padding:8px;font-size:20px;font-weight:700}
+#grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;min-height:320px}
+.zone{border:0;border-radius:24px;font-size:22px;font-weight:900;color:#0f172a;opacity:.35;transition:opacity .08s,transform .08s;touch-action:manipulation;min-height:140px}
+.zone.on{opacity:1;transform:scale(1.02);box-shadow:0 0 0 6px #fff inset}
+.z0{background:#f87171}.z1{background:#60a5fa}.z2{background:#facc15}.z3{background:#4ade80}
+.controls{display:flex;gap:10px;padding:0 12px 16px}.controls button{flex:1;padding:16px 8px;border:0;border-radius:16px;font-size:18px;font-weight:900;background:#fff;color:#0f172a}
+.controls button.alt{background:#facc15}#msg{text-align:center;min-height:56px;padding:4px 16px;font-size:18px;font-weight:700}
+</style></head><body>
+<header><h1>⚡ 手機反應燈</h1><div class="sub">看到亮燈就拍！單人練專注，雙人練配合。</div></header>
+<div id="hud"><span>⏱ <span id="time">30</span></span><span>得分 <span id="score">0</span></span><span>連續 <span id="streak">0</span></span><span>⭐ <span id="stars">0</span></span></div>
+<div id="msg">選一種模式開始</div>
+<div id="grid">
+<button class="zone z0" data-i="0">左上</button><button class="zone z1" data-i="1">右上</button>
+<button class="zone z2" data-i="2">左下</button><button class="zone z3" data-i="3">右下</button></div>
+<div class="controls"><button id="single">單人挑戰 30 秒</button><button id="duo" class="alt">雙人合作集星 60 秒</button></div>
+<script>
+// PURE-BEGIN
+function speedForStreak(s){return Math.max(700,1600-s*80);}
+function attitudeFor(score,stars,mode){if(mode==='duo')return stars>=2?'你們配合得很好——專注看自己的區，也相信隊友！':(score>=10?'配合正在成形，慢沒關係，不要停！':'第一次合作就完成全程，這就是不放棄！');return score>=20?'專注又穩定，反應越來越快！':(score>=10?'專注有進步，慢沒關係，不要停！':'完成挑戰就是勝利，下次會更快！');}
+function nextTarget(prev,rnd){var n;do{n=Math.floor((rnd||Math.random)()*4);}while(n===prev);return n;}
+// PURE-END
+var mode='single',target=-1,score=0,streak=0,stars=0,left=30,timer=null,deadline=null,playing=false,audio=null;
+var $=function(id){return document.getElementById(id);};
+function beep(f,d){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();var o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.18,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.start();o.stop(audio.currentTime+d);}catch(e){}}
+function draw(){$('time').textContent=left;$('score').textContent=score;$('streak').textContent=streak;$('stars').textContent=stars;
+document.querySelectorAll('.zone').forEach(function(z,i){z.classList.toggle('on',playing&&i===target);
+z.textContent=(mode==='duo'?(i%2===0?'玩家A ':'玩家B '):'')+['左上','右上','左下','右下'][i];});}
+function light(){target=nextTarget(target);draw();clearTimeout(deadline);
+deadline=setTimeout(function(){if(!playing)return;streak=0;$('msg').textContent='沒關係，看準下一顆！';beep(220,.15);light();},speedForStreak(streak));}
+function start(m){mode=m;score=0;streak=0;stars=0;left=(m==='duo'?60:30);playing=true;target=-1;
+$('msg').textContent=m==='duo'?'玩家A守左邊兩區，玩家B守右邊兩區，一起集星！':'看到亮燈就拍！';
+clearInterval(timer);timer=setInterval(function(){left--;draw();if(left<=0)end();},1000);light();}
+function end(){playing=false;clearInterval(timer);clearTimeout(deadline);draw();beep(880,.3);
+$('msg').textContent='得分 '+score+'，⭐ '+stars+'。'+attitudeFor(score,stars,mode);}
+document.querySelectorAll('.zone').forEach(function(z){z.addEventListener('pointerdown',function(){if(!playing)return;
+if(+z.dataset.i===target){score++;streak++;if(streak%5===0){stars++;$('msg').textContent='⭐ 集到一顆星！繼續配合！';}else $('msg').textContent='拍到了！';beep(660,.12);light();}
+else{streak=0;$('msg').textContent='拍錯區了，深呼吸看準再拍。';beep(220,.15);draw();}});});
+$('single').addEventListener('click',function(){start('single');});
+$('duo').addEventListener('click',function(){start('duo');});
+draw();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script></body></html>
