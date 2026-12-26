@@ -1,539 +1,279 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>今日排課中樞 • 全能體育王 (六段式實戰版)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="data/pe-data.js"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
-    * { box-sizing: border-box; }
-    body { font-family: 'Noto Sans TC', sans-serif; background-color: #f8fafc; color: #0f172a; overflow: hidden; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全能體育王｜pe-hub</title>
+<script src="data/pe-data.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans TC",system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#14532d 0%,#0b1f17 55%,#07130e 100%);color:#f5f0dc;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:16px 20px}
+.logo{font-size:26px;font-weight:900;letter-spacing:2px;color:#fbbf24}
+.date{color:#cbd5b5;font-size:16px}
+.spacer{flex:1}
+.weather{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(251,191,36,.4);border-radius:999px;overflow:hidden}
+.weather button{border:0;background:transparent;color:#e7e5d4;font-size:17px;font-weight:700;padding:10px 20px;cursor:pointer}
+.weather button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color:#1c1206}
+main{flex:1;padding:6px 18px 18px;display:flex;justify-content:center}
+.card{width:min(920px,100%);background:linear-gradient(180deg,#fdfbf3,#f3ecd9);color:#22301f;border-radius:22px;border:2px solid #c9a227;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:28px}
+.page{display:none}.page.on{display:block}
+h2{font-size:30px;margin-bottom:6px;color:#14532d}
+.sub{color:#6b7256;margin-bottom:20px;font-size:16px}
+.next{background:linear-gradient(135deg,#14532d,#1d6a3e);color:#fff;border-radius:18px;padding:26px;display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.next .cls{font-size:64px;font-weight:900;line-height:1}
+.next .meta{font-size:20px;line-height:1.7}
+.next .meta b{color:#fbbf24}
+.today{margin-top:22px;display:grid;gap:10px}
+.row{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #e3dcc2;border-radius:14px;padding:14px 18px;font-size:19px}
+.row .t{font-weight:800;color:#92600a;min-width:64px}
+.row .c{font-weight:900;font-size:23px;min-width:64px}
+.row.done{opacity:.45}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tile{display:block;text-decoration:none;background:#fff;border:1.5px solid #e3dcc2;border-radius:16px;padding:20px;color:#22301f;transition:.15s}
+.tile:hover{border-color:#c9a227;transform:translateY(-2px)}
+.tile .ic{font-size:34px}.tile .tt{font-size:22px;font-weight:900;margin:8px 0 4px}
+.tile .dd{color:#6b7256;font-size:15px;line-height:1.5}
+.cat{font-size:20px;font-weight:900;color:#92600a;margin:24px 0 12px}
+.cat:first-of-type{margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:18px}
+th,td{border:1px solid #ddd3ae;padding:12px 8px;text-align:center}
+th{background:#14532d;color:#fff}
+td b{font-size:21px}
+.empty{color:#b7b096}
+nav{display:flex;gap:10px;justify-content:center;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(0,0,0,.35);border-top:1px solid rgba(251,191,36,.35);position:sticky;bottom:0}
+nav button{flex:1;max-width:170px;border:1.5px solid rgba(251,191,36,.45);background:linear-gradient(180deg,#17452c,#0e2f1e);color:#f5f0dc;border-radius:16px;padding:12px 4px;font-size:17px;font-weight:800;cursor:pointer;line-height:1.35}
+nav button .ic{display:block;font-size:28px}
+nav button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color:#1c1206;border-color:#fbbf24}
+.rain-note{background:#fff7e0;border:1.5px dashed #c9a227;border-radius:14px;padding:16px 18px;font-size:17px;line-height:1.6;margin-bottom:6px}
+@media(max-width:560px){.next .cls{font-size:48px}h2{font-size:25px}nav button{font-size:15px}nav button .ic{font-size:24px}}
 
-    @media (max-width: 768px) {
-      body { flex-direction: column; height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
-      aside { width: 100% !important; }
-      aside nav { display: flex; overflow-x: auto; overflow-y: hidden; max-height: none !important; padding-bottom: 0.75rem; }
-      aside nav a { flex: 0 0 auto; white-space: nowrap; border-right: 0 !important; }
-      main { width: 100%; min-height: 0; overflow: visible !important; }
-      main header { height: auto !important; padding: 1rem !important; flex-wrap: wrap; gap: 0.75rem; }
-      #viewport { overflow: visible !important; padding: 1rem !important; }
-      #viewport > div { border-radius: 1.25rem; }
-    }
-  </style>
-</head>
-<body class="flex h-screen overflow-hidden">
-  
-  <!-- Modern Crisp Light Sidebar -->
-  <aside class="w-68 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 no-print z-30 shadow-sm">
-    <div>
-      <a href="index.html" class="p-6 border-b border-slate-100 flex items-center gap-3.5 block hover:bg-slate-50 transition-colors">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-          <i data-lucide="trophy" class="w-6 h-6"></i>
-        </div>
-        <div>
-          <h1 class="font-black text-slate-900 text-lg tracking-tight leading-tight">全能體育王</h1>
-          <p class="text-xs font-bold text-blue-600">智慧教學 ＆ 實戰備課</p>
-        </div>
-      </a>
+.lesson{background:#fff;border:1px solid #e3dcc2;border-radius:16px;padding:18px;margin-top:14px;font-size:16px;line-height:1.65}
+.lesson h3{color:#14532d;font-size:21px;margin-bottom:6px}
+.lesson b{color:#92600a}
+select{font-size:17px;padding:10px 14px;border-radius:12px;border:1.5px solid #c9a227;background:#fff;font-weight:700}
+textarea{width:100%;min-height:64px;border:1.5px solid #e3dcc2;border-radius:12px;padding:12px;font-size:16px;font-family:inherit;margin:6px 0 14px}
+.bigbtn{border:0;background:linear-gradient(180deg,#f59e0b,#b45309);color:#1c1206;font-size:18px;font-weight:900;padding:14px 26px;border-radius:14px;cursor:pointer}
+.scoregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+.scoregrid button{font-size:19px;font-weight:900;padding:16px 4px;border-radius:14px;border:1.5px solid #e3dcc2;background:#fff;cursor:pointer}
+.scoregrid button.done{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.vid{display:block;background:#fff;border:1px solid #e3dcc2;border-radius:12px;padding:12px 16px;margin-top:10px;color:#22301f;text-decoration:none;font-size:16px;line-height:1.5}
+.vid b{color:#14532d}
+</style></head><body>
+<header>
+  <div class="logo">🏆 全能體育王</div>
+  <div class="date" id="date"></div>
+  <div class="spacer"></div>
+  <div class="weather">
+    <button id="wSun" class="on" onclick="setWeather('sun')">☀️ 晴天</button>
+    <button id="wRain" onclick="setWeather('rain')">🌧️ 雨天</button>
+  </div>
+</header>
+<main><div class="card">
 
-      <nav class="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-230px)]">
-    
-        <a href="index.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all bg-blue-50 text-blue-700 font-black border-r-4 border-blue-600 shadow-sm">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-          <span>📋 今日排課中樞</span>
-        </a>
-        
-        <a href="games-4team.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="flame" class="w-4 h-4"></i>
-          <span>🐉 4組神獸爭霸 (大螢幕)</span>
-        </a>
-        
-        <a href="games-2team.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="swords" class="w-4 h-4"></i>
-          <span>⚔️ 2組雙塔拔河 (大螢幕)</span>
-        </a>
-        
-        <a href="games-quiz.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="help-circle" class="w-4 h-4"></i>
-          <span>🎲 大螢幕隨機出題機</span>
-        </a>
-        <a href="games-quiz-grade2.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="cloud-rain" class="w-4 h-4"></i>
-          <span>🌧️ 雨天答題・二年級注音版</span>
-        </a>
-        <a href="games-quiz-grade3.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="cloud-rain" class="w-4 h-4"></i>
-          <span>🌧️ 雨天答題・三年級版</span>
-        </a>
-        <a href="https://jeatpei.github.io/pe-indoor-games/" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="gamepad-2" class="w-4 h-4"></i>
-          <span>🎮 雨天室內遊戲（28款）</span>
-        </a>
-        <a href="tools.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold"><span>🧰 課堂工具（計時／點名／分組／測驗）</span></a>
-        <a href="tools/class-helper/index.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold"><span>🏆 班級小幫手（獎狀／榮譽卡／抽籤）</span></a>
-        <a href="tools/reaction-light/index.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold"><span>⚡ 手機反應燈（單人／雙人合作）</span></a>
-        <a href="tools/volume-test/index.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold"><span>🎤 音量挑戰麥克風實測</span></a>
-        <a href="tools/photo-postcard/index.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold"><span>📮 照片明信片（本機合成）</span></a>
-        
-        <a href="lesson-wizard.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="wand-2" class="w-4 h-4"></i>
-          <span>⚡ 1分鐘六段式備課精靈</span>
-        </a>
-        
-        <a href="outdoor-sports.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="sun" class="w-4 h-4"></i>
-          <span>☀️ 7大戶外專項與影片</span>
-        </a>
-        
-        <a href="indoor-activities.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="cloud-rain" class="w-4 h-4"></i>
-          <span>🌧️ 68項室內微型活動</span>
-        </a>
-        
-        <a href="curriculum-40w.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="calendar-range" class="w-4 h-4"></i>
-          <span>📅 40週全學年課程地圖</span>
-        </a>
-        
-        <a href="question-bank.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
-          <span>❓ 100題跨領域題庫</span>
-        </a>
-        
-        <a href="parent-notice.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="mail" class="w-4 h-4"></i>
-          <span>💌 親師通訊產生器</span>
-        </a>
-        
-        <a href="resources.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-bold">
-          <i data-lucide="folder-git-2" class="w-4 h-4"></i>
-          <span>📂 教學資源直達中心</span>
-        </a>
-        
-      </nav>
-    </div>
+<section class="page on" id="p-today">
+  <h2>今日模式</h2><div class="sub" id="todaySub"></div>
+  <div class="next"><div class="cls" id="nextCls">—</div><div class="meta" id="nextMeta"></div></div>
+  <div class="today" id="todayList"></div>
+  <div id="todayLessons"></div>
+</section>
 
-    <!-- Quick Whistle Soundboard -->
-    <div class="p-4 border-t border-slate-100 bg-slate-50/80 space-y-2.5">
-      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-        <span class="flex items-center gap-1.5"><i data-lucide="volume-2" class="w-4 h-4 text-blue-600"></i> 課堂電子哨音盤</span>
-      </div>
-      <div class="grid grid-cols-3 gap-2">
-        <button onclick="playWhistle('short')" class="py-2 px-1 bg-white hover:bg-slate-100 text-xs font-black rounded-xl text-slate-800 border border-slate-200 shadow-sm active:scale-95 transition-all">短哨嗶</button>
-        <button onclick="playWhistle('double')" class="py-2 px-1 bg-white hover:bg-slate-100 text-xs font-black rounded-xl text-amber-600 border border-slate-200 shadow-sm active:scale-95 transition-all">雙哨嗶嗶</button>
-        <button onclick="playWhistle('long')" class="py-2 px-1 bg-white hover:bg-slate-100 text-xs font-black rounded-xl text-rose-600 border border-slate-200 shadow-sm active:scale-95 transition-all">長哨嗶—</button>
-      </div>
-    </div>
-  </aside>
-    
+<section class="page" id="p-schedule">
+  <h2>本週課表</h2><div class="sub">二、三年級 10 班，每班每週兩節，共 20 節</div>
+  <div id="schedTable"></div>
+  <div class="cat">📅 本週與下週單元</div>
+  <div class="lesson" id="rotationBox"></div>
+</section>
 
-  <main class="flex-1 flex flex-col overflow-hidden bg-slate-50">
-    <!-- Header -->
-    <header class="h-18 border-b border-slate-200 bg-white px-8 flex items-center justify-between no-print z-20 shadow-sm">
-      <div class="flex items-center gap-3.5">
-        <span class="text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 px-3.5 py-1.5 rounded-full border border-blue-200">LIVE 實戰排課中樞</span>
-        <h2 class="text-xl font-black text-slate-900">115 學年度 • 今日教學中控中心</h2>
-      </div>
-      <div class="flex items-center gap-3">
-        <button onclick="toggleGlobalFullscreen()" class="flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-700 rounded-xl border border-slate-200 transition-all shadow-sm">
-          <i data-lucide="maximize" class="w-4 h-4"></i><span>全螢幕</span>
-        </button>
-      </div>
-    </header>
+<section class="page" id="p-rain">
+  <h2>🌧️ 雨天備案</h2><div class="sub">下雨才打開這一頁，全部集中在這裡</div>
+  <div class="rain-note" id="rainNote"></div>
+  <div class="cat">🎮 雨天競賽遊戲</div>
+  <div class="grid">
+    <a class="tile" href="https://jeatpei.github.io/pe-indoor-games/" target="_blank"><div class="ic">🏆</div><div class="tt">雨天答題競賽 40 款</div><div class="dd">紅藍對抗、注音與學科題，觸屏直接玩</div></a>
+    <a class="tile" href="games-quiz.html"><div class="ic">🎲</div><div class="tt">大螢幕出題機</div><div class="dd">全班一起答題</div></a>
+    <a class="tile" href="games-quiz-grade2.html"><div class="ic">🔤</div><div class="tt">二年級注音題</div><div class="dd">注音競賽題庫</div></a>
+    <a class="tile" href="games-quiz-grade3.html"><div class="ic">📚</div><div class="tt">三年級題庫</div><div class="dd">學科競賽題庫</div></a>
+    <a class="tile" href="games-2team.html"><div class="ic">🔴</div><div class="tt">2 組對抗</div><div class="dd">紅藍兩隊計分</div></a>
+    <a class="tile" href="games-4team.html"><div class="ic">👑</div><div class="tt">4 組爭霸</div><div class="dd">四大神獸小組計分</div></a>
+    <a class="tile" href="https://jeatpei.github.io/foley-mystery/" target="_blank"><div class="ic">🎧</div><div class="tt">盲聽擬音劇場</div><div class="dd">連藍牙喇叭，全班猜聲音</div></a>
+    <a class="tile" href="https://jeatpei.github.io/tw-party-box/" target="_blank"><div class="ic">🎉</div><div class="tt">班級同樂機</div><div class="dd">聚會小遊戲、轉盤抽籤</div></a>
+  </div>
+  <div class="cat">🏫 室內活動與影片</div>
+  <div class="grid">
+    <a class="tile" href="indoor-activities.html"><div class="ic">🏫</div><div class="tt">雨天室內備案</div><div class="dd">室內活動清單</div></a>
+    <a class="tile" href="https://jeatpei.github.io/pe-rhythm-timer/" target="_blank"><div class="ic">🥁</div><div class="tt">節拍計時</div><div class="dd">室內律動、跳繩節奏、多人碼表</div></a>
+  </div>
+  <div id="rainVideos"></div>
+</section>
 
-    <div class="flex-1 overflow-y-auto p-8 space-y-8" id="viewport">
-      <!-- Today Control Card -->
-      <div class="bg-white border-2 border-emerald-500/30 rounded-3xl p-6 space-y-4 shadow-md">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-100 pb-4">
-          <div>
-            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-black text-xs border border-emerald-200">教學中控中心</span>
-            <h3 id="todayTitle" class="text-xl font-black text-slate-900 mt-2">今日課表載入中…</h3>
-            <p id="todayTheme" class="text-sm text-slate-500 font-bold mt-1">正在依課表與課程輪替推算</p>
-          </div>
-          <a href="indoor-activities.html" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-black text-center">雨天室內備案</a>
-        </div>
-        <div id="todayClasses" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm"></div>
-        <p class="text-xs text-slate-400 font-medium">依115學年課表與課程輪替自動推算；遇活動、考試、放假或期末測驗，實際安排以晨間簡報為準。</p>
-        <div id="nextWeekPreview" class="bg-emerald-50 rounded-2xl p-4 text-sm font-bold text-emerald-900"></div>
-      </div>
+<section class="page" id="p-tools">
+  <h2>上課工具</h2><div class="sub">賽前、賽中、賽後，一顆一件事</div>
+  <div class="cat">📋 賽前</div>
+  <div class="grid">
+    <a class="tile" href="https://jeatpei.github.io/pe-tactics-board/" target="_blank"><div class="ic">🧲</div><div class="tt">戰術畫板</div><div class="dd">拖球員講站位</div></a>
+    <a class="tile" href="lesson-wizard.html"><div class="ic">🧙</div><div class="tt">課程精靈</div><div class="dd">備課輔助</div></a>
+    <a class="tile" href="curriculum-40w.html"><div class="ic">🗺️</div><div class="tt">40 週課程地圖</div><div class="dd">全年課程總覽</div></a>
+    <a class="tile" href="outdoor-sports.html"><div class="ic">🌳</div><div class="tt">戶外運動</div><div class="dd">戶外課程資源</div></a>
+  </div>
+  <div class="cat">⏱️ 賽中</div>
+  <div class="grid">
+    <a class="tile" href="https://jeatpei.github.io/pe-tournament-scoreboard/" target="_blank"><div class="ic">🏟️</div><div class="tt">賽程＆大記分板</div><div class="dd">班際賽程、全場看得見的比分</div></a>
+    <a class="tile" href="https://jeatpei.github.io/pe-rhythm-timer/" target="_blank"><div class="ic">🥁</div><div class="tt">節拍計時</div><div class="dd">操場節拍、多人碼表</div></a>
+    <a class="tile" href="tools/reaction-light/index.html"><div class="ic">🚦</div><div class="tt">反應燈</div><div class="dd">反應速度訓練</div></a>
+    <a class="tile" href="tools/volume-test/index.html"><div class="ic">🔊</div><div class="tt">音量測試</div><div class="dd">全班一起喊，看誰大聲</div></a>
+  </div>
+  <div class="cat">🏅 賽後</div>
+  <div class="grid">
+    <a class="tile" href="tools/class-helper/index.html"><div class="ic">🎖️</div><div class="tt">班級小幫手</div><div class="dd">獎狀、榮譽卡、抽籤分組</div></a>
+    <a class="tile" href="tools/photo-postcard/"><div class="ic">📸</div><div class="tt">照片明信片</div><div class="dd">課堂照片做成明信片</div></a>
+    <a class="tile" href="https://jeatpei.github.io/pe-quick-cut/" target="_blank"><div class="ic">✂️</div><div class="tt">手機無損快剪</div><div class="dd">剪比賽精華</div></a>
+  </div>
+  <div class="cat">📦 其他資源</div>
+  <div class="grid">
+    <a class="tile" href="question-bank.html"><div class="ic">❓</div><div class="tt">題庫</div><div class="dd">問答題庫</div></a>
+    <a class="tile" href="resources.html"><div class="ic">📦</div><div class="tt">教學資源</div><div class="dd">資源彙整</div></a>
+    <a class="tile" href="parent-notice.html"><div class="ic">✉️</div><div class="tt">家長通知</div><div class="dd">親師溝通</div></a>
+    <a class="tile" href="tools.html"><div class="ic">🧰</div><div class="tt">工具總覽</div><div class="dd">舊版工具頁</div></a>
+    <a class="tile" href="https://jeatpei.github.io/pe-toolbox/" target="_blank"><div class="ic">🎒</div><div class="tt">蔡老師工具箱</div><div class="dd">全部工具分類入口</div></a>
+  </div>
+</section>
 
-      <!-- Rainy Day Games Card -->
-      <div class="bg-white border-2 border-indigo-500/30 rounded-3xl p-6 space-y-4 shadow-md">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-100 pb-4">
-          <div>
-            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-black text-xs border border-indigo-200">雨天遊戲入口</span>
-            <h3 class="text-xl font-black text-slate-900 mt-2">🌧️ 下雨改室內，點這裡開始玩</h3>
-            <p class="text-sm text-slate-500 font-bold mt-1">二、三年級答題競賽各 6 款，答對答錯都有音效；另有 28 款室內遊戲。</p>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <a href="games-quiz-grade2.html" class="px-4 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-base font-black text-center shadow-sm">二年級注音版<br><span class="text-xs font-bold opacity-90">6 款・全注音</span></a>
-          <a href="games-quiz-grade3.html" class="px-4 py-4 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-base font-black text-center shadow-sm">三年級版<br><span class="text-xs font-bold opacity-90">6 款主題競賽</span></a>
-          <a href="https://jeatpei.github.io/pe-indoor-games/" class="px-4 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-base font-black text-center shadow-sm">雨天室內遊戲<br><span class="text-xs font-bold opacity-90">28 款・分類搜尋</span></a>
-        </div>
-      </div>
+<section class="page" id="p-progress">
+  <h2>班級進度</h2><div class="sub" id="progSub"></div>
+  <div class="grid" id="progGrid"></div>
+  <div class="cat">🗓️ 40 週課程計畫</div>
+  <div class="lesson">
+    <select id="weekSelect"></select>
+    <h3 id="weekTitle" style="margin-top:12px">載入中…</h3>
+    <div id="weekBody"></div>
+  </div>
+  <div class="cat">✅ 成績登錄檢核（點班級切換）</div>
+  <div class="scoregrid" id="scoreGrid"></div>
+  <div class="cat">📝 教學反思</div>
+  <div class="lesson">
+    <b>課堂亮點與學生表現</b><textarea id="refHighlight"></textarea>
+    <b>教學卡點與動作困難</b><textarea id="refBottleneck"></textarea>
+    <b>下次改進</b><textarea id="refSuggestion"></textarea>
+    <button class="bigbtn" onclick="copyReflection()">📋 複製完整日報</button>
+  </div>
+</section>
 
-      <!-- Current Week Card -->
-      <div class="bg-white border-2 border-sky-500/30 rounded-3xl p-6 space-y-4 shadow-md">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 font-black text-xs border border-sky-200">40週課程地圖</span>
-            <h3 id="currentWeekTitle" class="text-xl font-black text-slate-900 mt-2">本週課程載入中…</h3>
-            <p id="currentWeekMeta" class="text-sm text-slate-500 font-bold mt-1">正在讀取週計畫資料</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <select id="currentWeekSelect" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 outline-none" aria-label="選擇週次"></select>
-            <button id="currentWeekReset" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-black">回到本週</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div class="bg-slate-50 rounded-2xl p-4"><div class="font-black text-slate-500 text-xs mb-1">戶外實施</div><div id="currentWeekOut" class="font-bold text-slate-800">—</div></div>
-          <div class="bg-slate-50 rounded-2xl p-4"><div class="font-black text-slate-500 text-xs mb-1">室內雨天備案</div><div id="currentWeekIndoor" class="font-bold text-slate-800">—</div></div>
-          <div class="bg-slate-50 rounded-2xl p-4"><div class="font-black text-slate-500 text-xs mb-1">二年級</div><div id="currentWeekG2" class="font-bold text-slate-800">—</div></div>
-          <div class="bg-slate-50 rounded-2xl p-4"><div class="font-black text-slate-500 text-xs mb-1">三年級</div><div id="currentWeekG3" class="font-bold text-slate-800">—</div></div>
-        </div>
-        <p class="text-xs text-slate-500 font-medium"><span id="currentWeekTool"></span><span id="currentWeekEval"></span></p>
-        <p id="currentWeekNote" class="text-xs text-slate-400 font-medium">依第1週起始日 2026-08-24 推算40週課程地圖；實際授課主題以晨間簡報為準，週次不同可手動切換。</p>
-      </div>
+</div></main>
+<nav id="nav">
+  <button data-p="today" class="on"><span class="ic">🏠</span>今日</button>
+  <button data-p="schedule"><span class="ic">🗓️</span>課表</button>
+  <button data-p="rain"><span class="ic">🌧️</span>雨天備案</button>
+  <button data-p="tools"><span class="ic">🧰</span>工具</button>
+  <button data-p="progress"><span class="ic">📈</span>進度</button>
+</nav>
+<script>
+const CLASSES=['201','207','209','302','303','304','305','306','307','308'];
+const WEEK_ONE_MONDAY=new Date(2026,7,24);
+let weather='sun',weeklyPlans=[],autoWeek=1,scoreStatus={};
+const now=new Date(),dow=now.getDay();
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=x.getDay()||7;x.setDate(x.getDate()-day+1);return x}
+function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function rotationAt(offsetWeeks){const m=mondayOf(now);m.setDate(m.getDate()+7*(offsetWeeks||0));return ROTATION.find(r=>r[0]===fmt(m))}
+function themeOf(cls,rot){return rot?(cls.startsWith('2')?rot[1]:rot[2]):''}
+function detailOf(theme){const code=(String(theme).match(/G[23]-O\d+/)||[])[0];return LESSON_DETAILS[code]}
+document.getElementById('date').textContent=(now.getMonth()+1)+'月'+now.getDate()+'日 星期'+'日一二三四五六'[dow];
 
-      <!-- Today Lesson Content -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-7 space-y-8">
-          <div class="bg-white border-2 border-emerald-500/30 rounded-3xl p-7 space-y-5 shadow-md">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
-              <div>
-                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-black text-xs border border-emerald-200">今日教學內容</span>
-                <h3 id="todayLessonTitle" class="text-xl font-black text-slate-900 mt-2">今日教案載入中…</h3>
-                <p id="todayLessonMeta" class="text-sm text-slate-500 font-bold mt-1">依今日課表與課程輪替自動顯示</p>
-              </div>
-              <div class="flex gap-2">
-                <a href="games-4team.html" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-black text-center">4組爭霸</a>
-                <a href="games-2team.html" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-sm font-black text-center">2組對抗</a>
-              </div>
-            </div>
-            <div id="todayLessonCards" class="space-y-4"></div>
-            <p class="text-xs text-slate-400 font-medium">天氣、空氣品質、學校活動與臨時調整以晨間簡報為準；雨天改用室內靜態活動與觸屏遊戲。</p>
-          </div>
-        </div>
-
-        <!-- Right 5/12: Post-Class Reflection & Weekly Score Tracker -->
-        <div class="lg:col-span-5 space-y-8">
-          <!-- Post-Class Reflection Card -->
-          <div class="bg-white border-2 border-emerald-500/40 rounded-3xl p-7 space-y-5 shadow-md">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div class="flex items-center gap-2.5 font-black text-slate-900 text-lg">
-                <i data-lucide="edit-3" class="w-5 h-5 text-emerald-600"></i>
-                <span>課後教學反思 (自動本地存檔)</span>
-              </div>
-              <span class="text-xs px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">LocalStorage</span>
-            </div>
-
-            <div class="space-y-4 text-sm">
-              <div>
-                <label class="font-black text-slate-700 block mb-1.5">🌟 今日課堂亮點 / 學生表現：</label>
-                <textarea id="refHighlight" rows="2" oninput="saveReflectionToStorage()" placeholder="記錄今天哪個班、哪個動作表現最好..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"></textarea>
-              </div>
-
-              <div>
-                <label class="font-black text-slate-700 block mb-1.5">⚠️ 發現之教學卡點 / 動作困難：</label>
-                <textarea id="refBottleneck" rows="2" oninput="saveReflectionToStorage()" placeholder="記錄今天卡住的地方與原因..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"></textarea>
-              </div>
-
-              <div>
-                <label class="font-black text-slate-700 block mb-1.5">💡 教學者調整建議 / 下次改進：</label>
-                <textarea id="refSuggestion" rows="2" oninput="saveReflectionToStorage()" placeholder="下次要怎麼調整..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"></textarea>
-              </div>
-
-              <button onclick="copyFullReflectionDoc()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 active:scale-95 transition-all">
-                <i data-lucide="copy" class="w-4 h-4"></i>
-                <span>📋 複製完整日報與反思文字</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Weekly Score Tracker -->
-          <div class="bg-white border-2 border-amber-500/40 rounded-3xl p-7 space-y-4 shadow-md">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span class="text-sm font-black text-amber-900 flex items-center gap-2"><i data-lucide="bell" class="w-5 h-5 text-amber-600"></i> 本週 10 班成績登錄防呆檢核</span>
-            </div>
-            <p class="text-xs text-slate-500 font-medium">點擊下方按鈕可標記當週各班成績填寫狀態（自動存於瀏覽器）：</p>
-            <div class="grid grid-cols-5 gap-2.5" id="scoreChecklist"></div>
-          </div>
-
-          <!-- Today's 5 Questions -->
-          <div class="bg-white border border-slate-200 rounded-3xl p-7 space-y-4 shadow-sm">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span class="text-sm font-black text-slate-900 flex items-center gap-2"><i data-lucide="help-circle" class="w-5 h-5 text-purple-600"></i> 課堂提問庫</span>
-              <a href="games-quiz.html" class="text-xs font-bold text-purple-600 hover:underline">🎲 進入大螢幕出題機</a>
-            </div>
-            <div class="space-y-2 text-xs">
-              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between">
-                <span class="text-slate-800 font-medium">1. 體育課運動前，鞋帶應該怎麼綁最安全？</span>
-                <span class="text-emerald-700 font-bold ml-2 shrink-0">打雙結 ✅</span>
-              </div>
-              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between">
-                <span class="text-slate-800 font-medium">2. 跑步衝刺過終點線時，正確的做法是什麼？</span>
-                <span class="text-emerald-700 font-bold ml-2 shrink-0">直線減速慢跑 ✅</span>
-              </div>
-              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between">
-                <span class="text-slate-800 font-medium">3. 運動後身體會流汗，最主要的功用是什麼？</span>
-                <span class="text-emerald-700 font-bold ml-2 shrink-0">幫助身體散熱降溫 ✅</span>
-              </div>
-              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between">
-                <span class="text-slate-800 font-medium">4. 全班分成4個小組，每組有7人，全班共幾人？</span>
-                <span class="text-emerald-700 font-bold ml-2 shrink-0">28人 ✅</span>
-              </div>
-              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between">
-                <span class="text-slate-800 font-medium">5. 形容全班動作整齊、步伐一致的成語是？</span>
-                <span class="text-emerald-700 font-bold ml-2 shrink-0">整齊劃一 ✅</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <script>
-    let audioCtx = null;
-    function playWhistle(type) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.type = 'triangle';
-        if (type === 'short') {
-          osc.frequency.setValueAtTime(2600, now); gain.gain.setValueAtTime(0.8, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15); osc.start(now); osc.stop(now + 0.15);
-        } else if (type === 'double') {
-          osc.frequency.setValueAtTime(2600, now); gain.gain.setValueAtTime(0.8, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1); osc.start(now); osc.stop(now + 0.1);
-          const o2 = audioCtx.createOscillator(); const g2 = audioCtx.createGain();
-          o2.connect(g2); g2.connect(audioCtx.destination); o2.type = 'triangle';
-          o2.frequency.setValueAtTime(2600, now + 0.18); g2.gain.setValueAtTime(0.8, now + 0.18);
-          g2.gain.exponentialRampToValueAtTime(0.01, now + 0.28); o2.start(now + 0.18); o2.stop(now + 0.28);
-        } else if (type === 'long') {
-          osc.frequency.setValueAtTime(2600, now); gain.gain.setValueAtTime(0.8, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6); osc.start(now); osc.stop(now + 0.6);
-        }
-      } catch (e) {}
-    }
-
-    function toggleGlobalFullscreen() {
-      if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => {}); }
-      else { document.exitFullscreen().catch(() => {}); }
-    }
-
-    const WEEK_ONE_MONDAY = new Date(2026, 7, 24);
-    let weeklyPlans = [];
-    let autoWeek = 1;
-    let currentWeekLoadStarted = false;
-
-    function escapeHtml(value) {
-      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    }
-
-    function mondayOf(date) {
-      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      const day = d.getDay() || 7;
-      d.setDate(d.getDate() - day + 1);
-      return d;
-    }
-
-    function calculateAutoWeek() {
-      const diffDays = Math.round((mondayOf(new Date()) - WEEK_ONE_MONDAY) / 86400000);
-      return Math.min(40, Math.max(1, Math.floor(diffDays / 7) + 1));
-    }
-
-    function renderCurrentWeek(week) {
-      const plan = weeklyPlans.find(item => Number(item.week) === Number(week));
-      const title = document.getElementById('currentWeekTitle');
-      if (!plan || !title) return;
-      const raw = plan.raw || {};
-      title.textContent = `${raw.w || `第${week}週`} • ${raw.theme || ''}`;
-      document.getElementById('currentWeekMeta').textContent = Number(week) === autoWeek ? '依日期自動顯示本週課程' : '手動切換週次';
-      document.getElementById('currentWeekOut').textContent = raw.out || '—';
-      document.getElementById('currentWeekIndoor').textContent = raw.in_act || '—';
-      document.getElementById('currentWeekG2').textContent = plan.g2?.theme || '—';
-      document.getElementById('currentWeekG3').textContent = plan.g3?.theme || '—';
-      document.getElementById('currentWeekTool').textContent = raw.tool ? `推薦教具：${raw.tool}。` : '';
-      document.getElementById('currentWeekEval').textContent = raw.eval ? `評量重點：${raw.eval}。` : '';
-      document.getElementById('currentWeekSelect').value = String(week);
-    }
-
-    async function loadCurrentWeek() {
-      if (currentWeekLoadStarted) return;
-      currentWeekLoadStarted = true;
-      const select = document.getElementById('currentWeekSelect');
-      if (!select) return;
-      try {
-        select.innerHTML = Array.from({length: 40}, (_, i) => `<option value="${i + 1}">第${i + 1}週</option>`).join('');
-        autoWeek = calculateAutoWeek();
-        select.value = String(autoWeek);
-        select.addEventListener('change', () => renderCurrentWeek(Number(select.value)));
-        document.getElementById('currentWeekReset').addEventListener('click', () => renderCurrentWeek(autoWeek));
-        const response = await fetch('plans/weekly_plans_all.json', {cache: 'no-cache'});
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        weeklyPlans = await response.json();
-        renderCurrentWeek(autoWeek);
-      } catch (error) {
-        document.getElementById('currentWeekTitle').textContent = '本週課程資料載入失敗';
-        document.getElementById('currentWeekMeta').textContent = '請重新整理頁面，或到40週課程地圖查看。';
-      }
-    }
-
-
-    function renderTodayControl() {
-      const title = document.getElementById('todayTitle');
-      const theme = document.getElementById('todayTheme');
-      const container = document.getElementById('todayClasses');
-      if (!title || !theme || !container) return;
-      const now = new Date();
-      const weekdayNames = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
-      const dateText = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const monday = mondayOf(now);
-      const mondayText = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
-      const rotation = ROTATION.find(item => item[0] === mondayText);
-      const classesToday = TIMETABLE[now.getDay()] || [];
-      title.textContent = `今日課表 • ${dateText}（${weekdayNames[now.getDay()]}）`;
-      theme.textContent = rotation ? `二年級：${rotation[1]}｜三年級：${rotation[2]}` : '本週不在目前課程輪替表內，請以晨間簡報為準。';
-      if (!classesToday.length) {
-        container.innerHTML = '<div class="bg-slate-50 rounded-2xl p-4 font-bold text-slate-600 sm:col-span-2 lg:col-span-5">今天沒有排定體育課。</div>';
-        return;
-      }
-      const nextMonday = new Date(monday); nextMonday.setDate(nextMonday.getDate()+7); const nextText = `${nextMonday.getFullYear()}-${String(nextMonday.getMonth()+1).padStart(2,'0')}-${String(nextMonday.getDate()).padStart(2,'0')}`; const nextRotation = ROTATION.find(item => item[0] === nextText); document.getElementById('nextWeekPreview').textContent = nextRotation ? `下週預覽（${nextText}起）：二年級 ${nextRotation[1]}｜三年級 ${nextRotation[2]}` : '下週不在目前課程輪替表內，請以晨間簡報為準。';
-      container.innerHTML = classesToday.map(([period, time, className]) => {
-        const gradeTheme = rotation ? (className.startsWith('2') ? rotation[1] : rotation[2]) : '';
-        return `<div class="bg-slate-50 rounded-2xl p-4"><div class="font-black text-slate-900">${escapeHtml(className)} 班</div><div class="text-slate-500 font-bold mt-1">${escapeHtml(period)} ${escapeHtml(time)}</div><div class="text-emerald-700 font-bold mt-2">${escapeHtml(gradeTheme)}</div></div>`;
-      }).join('');
-    }
-
-
-    function lessonCard(gradeLabel, theme, classNames) {
-      const code = (theme.match(/G[23]-O\d+/) || [])[0];
-      const detail = LESSON_DETAILS[code];
-      const title = escapeHtml(theme);
-      const classesText = classNames.length ? `今日班級：${classNames.join('、')}` : '今日沒有這個年級的課';
-      if (!detail) {
-        return `<div class="bg-slate-50 rounded-2xl p-5 border border-slate-200"><div class="font-black text-slate-900">${gradeLabel}：${title}</div><div class="text-sm text-slate-500 font-bold mt-1">${classesText}</div><p class="text-sm text-slate-700 mt-3">依學校行事曆與晨間簡報安排。</p></div>`;
-      }
-      return `<div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
-        <div><div class="font-black text-slate-900">${gradeLabel}：${title}</div><div class="text-sm text-slate-500 font-bold mt-1">${classesText}</div></div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-          <div><span class="font-black text-slate-500">主要內容</span><div class="font-bold text-slate-800 mt-1">${escapeHtml(detail.content)}</div></div>
-          <div><span class="font-black text-slate-500">器材</span><div class="font-bold text-slate-800 mt-1">${escapeHtml(detail.equipment)}</div></div>
-          <div><span class="font-black text-slate-500">安全重點</span><div class="font-bold text-slate-800 mt-1">${escapeHtml(detail.safety)}</div></div>
-          <div><span class="font-black text-slate-500">雨天室內</span><div class="font-bold text-slate-800 mt-1">${escapeHtml(detail.indoor)}</div></div>
-        </div>
-        <div class="text-xs font-bold text-slate-500">40分鐘節奏：暖身5分 → 示範與練習15分 → 遊戲或應用15分 → 收操5分；另備延伸活動，避免課程提早結束。</div>
-      </div>`;
-    }
-
-    function renderTodayLessons() {
-      const title = document.getElementById('todayLessonTitle');
-      const meta = document.getElementById('todayLessonMeta');
-      const container = document.getElementById('todayLessonCards');
-      if (!title || !meta || !container) return;
-      const now = new Date();
-      const monday = mondayOf(now);
-      const mondayText = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
-      const rotation = ROTATION.find(item => item[0] === mondayText);
-      const classesToday = TIMETABLE[now.getDay()] || [];
-      const g2Classes = classesToday.filter(item => item[2].startsWith('2')).map(item => item[2]);
-      const g3Classes = classesToday.filter(item => item[2].startsWith('3')).map(item => item[2]);
-      title.textContent = classesToday.length ? `今天共 ${classesToday.length} 節體育課` : '今天沒有排定體育課';
-      meta.textContent = rotation ? `本週輪替：二年級 ${rotation[1]}｜三年級 ${rotation[2]}` : '本週不在目前課程輪替表內，請以晨間簡報為準。';
-      container.innerHTML = rotation
-        ? lessonCard('二年級', rotation[1], g2Classes) + lessonCard('三年級', rotation[2], g3Classes)
-        : '<div class="bg-slate-50 rounded-2xl p-5 font-bold text-slate-600">請依晨間簡報與學校行事曆安排今日課程。</div>';
-    }
-
-    const classes = ['201', '207', '209', '302', '303', '304', '305', '306', '307', '308'];
-    let scoreStatus = {};
-
-    function loadStorage() {
-      try {
-        const h = localStorage.getItem('refHighlight');
-        const b = localStorage.getItem('refBottleneck');
-        const s = localStorage.getItem('refSuggestion');
-        if (h) document.getElementById('refHighlight').value = h;
-        if (b) document.getElementById('refBottleneck').value = b;
-        if (s) document.getElementById('refSuggestion').value = s;
-
-        const ss = localStorage.getItem('scoreStatus');
-        if (ss) scoreStatus = JSON.parse(ss);
-        else classes.forEach(c => scoreStatus[c] = false);
-      } catch (e) {
-        classes.forEach(c => scoreStatus[c] = false);
-      }
-    }
-
-    function saveReflectionToStorage() {
-      try {
-        localStorage.setItem('refHighlight', document.getElementById('refHighlight').value);
-        localStorage.setItem('refBottleneck', document.getElementById('refBottleneck').value);
-        localStorage.setItem('refSuggestion', document.getElementById('refSuggestion').value);
-      } catch (e) {}
-    }
-
-    function renderScoreChecklist() {
-      const container = document.getElementById('scoreChecklist');
-      if (!container) return;
-      container.innerHTML = '';
-      classes.forEach(c => {
-        const btn = document.createElement('button');
-        const isDone = scoreStatus[c];
-        btn.className = `py-2.5 rounded-2xl text-xs font-black border transition-all flex items-center justify-center gap-1 ${
-          isDone ? 'bg-emerald-50 text-emerald-700 border-emerald-300 font-black shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-        }`;
-        btn.innerHTML = `${isDone ? '✅' : '⚪'} ${c}`;
-        btn.onclick = () => {
-          scoreStatus[c] = !scoreStatus[c];
-          try { localStorage.setItem('scoreStatus', JSON.stringify(scoreStatus)); } catch (e) {}
-          renderScoreChecklist();
-        };
-        container.appendChild(btn);
-      });
-    }
-
-    function copyFullReflectionDoc() {
-      const h = document.getElementById('refHighlight').value || '未填寫';
-      const b = document.getElementById('refBottleneck').value || '未填寫';
-      const s = document.getElementById('refSuggestion').value || '未填寫';
-      const now = new Date();
-      const weekdayNames = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
-      const dateText = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const monday = mondayOf(now);
-      const mondayText = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
-      const rotation = ROTATION.find(item => item[0] === mondayText);
-      const classesToday = (TIMETABLE[now.getDay()] || []).map(item => item[2]).join('、') || '無排課';
-      const themeText = rotation ? `二年級 ${rotation[1]}；三年級 ${rotation[2]}` : '依晨間簡報';
-      const text = `【體育教學日報與反思記錄】\n日期：${dateText}（${weekdayNames[now.getDay()]}）\n授課班級：${classesToday}\n教學主題：${themeText}\n\n一、課堂亮點與學生表現：\n${h}\n\n二、教學卡點與動作困難：\n${b}\n\n三、教學者建議與下次改進：\n${s}`;
-      navigator.clipboard.writeText(text).then(() => alert('📋 已成功複製完整日報反思文字！'));
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      loadStorage();
-      renderScoreChecklist();
-      loadCurrentWeek();
-      renderTodayControl();
-      renderTodayLessons();
-      lucide.createIcons();
-    });
-    loadCurrentWeek();
-    renderTodayControl();
-    renderTodayLessons();
-  </script>
-</body>
-</html>
+function renderToday(){
+  const rot=rotationAt(0),list=TIMETABLE[dow]||[];
+  document.getElementById('todaySub').textContent=list.length?('今天 '+list.length+' 節課'+(weather==='rain'?'・雨天模式：點下方「雨天備案」':'・戶外上課')+(rot?'｜二年級 '+rot[1]+'｜三年級 '+rot[2]:'')):'今天沒有課，好好休息';
+  const mins=now.getHours()*60+now.getMinutes();
+  const endOf=t=>{const e=t.split('–')[1].split(':').map(Number);return e[0]*60+e[1]};
+  const next=list.find(x=>endOf(x[1])>mins);
+  if(next){
+    const theme=themeOf(next[2],rot),d=detailOf(theme);
+    document.getElementById('nextCls').textContent=next[2];
+    document.getElementById('nextMeta').innerHTML='下一節 <b>'+next[0]+' '+next[1]+'</b><br>單元：'+esc(theme||'依晨間簡報')+(d?'<br>器材：'+esc(d.equipment)+'<br>安全：'+esc(d.safety):'');
+  }else{
+    document.getElementById('nextCls').textContent='✓';
+    document.getElementById('nextMeta').innerHTML=list.length?'今天的課上完了':'今天沒課';
+  }
+  document.getElementById('todayList').innerHTML=list.map(([p,t,c])=>
+    '<div class="row'+(endOf(t)<=mins?' done':'')+'"><span class="t">'+p+' '+t.split('–')[0]+'</span><span class="c">'+c+'</span><span>'+esc(themeOf(c,rot))+'</span></div>').join('');
+  document.getElementById('todayLessons').innerHTML=rot?[['二年級',rot[1]],['三年級',rot[2]]].map(([g,theme])=>{
+    const d=detailOf(theme);if(!d)return '';
+    return '<div class="lesson"><h3>'+g+'：'+esc(theme)+'</h3><b>內容</b> '+esc(d.content)+'<br><b>器材</b> '+esc(d.equipment)+'<br><b>安全</b> '+esc(d.safety)+'<br><b>雨天室內</b> '+esc(d.indoor)+'</div>';
+  }).join(''):'';
+}
+function renderSched(){
+  const periods=[['第一節','08:40'],['第二節','09:30'],['第三節','10:30'],['第四節','11:20'],['第五節','13:05'],['第六節','13:55']];
+  let h='<table><tr><th>節次</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th></tr>';
+  for(const [p,t] of periods){h+='<tr><td>'+p+'<br>'+t+'</td>';
+    for(let d=1;d<=5;d++){const f=(TIMETABLE[d]||[]).find(x=>x[0]===p);
+      h+='<td>'+(f?'<b>'+f[2]+'</b>':'<span class="empty">—</span>')+'</td>'}
+    h+='</tr>'}
+  document.getElementById('schedTable').innerHTML=h+'</table>';
+  const cur=rotationAt(0),nxt=rotationAt(1);
+  document.getElementById('rotationBox').innerHTML=
+    (cur?'<b>本週（'+cur[0]+'起）</b> 二年級 '+esc(cur[1])+'｜三年級 '+esc(cur[2]):'本週不在課程輪替表內，請以晨間簡報為準。')+
+    '<br>'+(nxt?'<b>下週（'+nxt[0]+'起）</b> 二年級 '+esc(nxt[1])+'｜三年級 '+esc(nxt[2]):'下週不在課程輪替表內。');
+}
+function renderRain(){
+  const rot=rotationAt(0);
+  const indoor=rot?[['二年級',rot[1]],['三年級',rot[2]]].map(([g,theme])=>{const d=detailOf(theme);return d?g+'（'+esc(theme)+'）室內：'+esc(d.indoor):''}).filter(Boolean).join('<br>'):'';
+  document.getElementById('rainNote').innerHTML='雨天上課順序：先開雨天遊戲暖身競賽 → 室內活動主課程 → 最後盲聽或觸屏遊戲收尾。'+(indoor?'<br><br>'+indoor:'');
+  document.getElementById('rainVideos').innerHTML='<div class="cat">🎬 雨天影片（已驗證）</div>'+VERIFIED_VIDEOS.map(v=>
+    '<a class="vid" href="'+esc(v[3])+'" target="_blank"><b>'+esc(v[0])+'</b>（'+esc(v[1])+'・'+esc(v[2])+'）<br>'+esc(v[4])+'<br>討論：'+esc(v[5])+'</a>').join('');
+}
+function renderProg(){
+  const rot=rotationAt(0);
+  document.getElementById('progSub').textContent=rot?('本週（'+rot[0]+'起）二年級 '+rot[1]+'｜三年級 '+rot[2]):'本週不在課程輪替表內';
+  document.getElementById('progGrid').innerHTML=CLASSES.map(c=>{
+    const days=Object.entries(TIMETABLE).filter(([,l])=>l.some(x=>x[2]===c)).map(([d,l])=>'週'+'一二三四五'[d-1]+' '+l.find(x=>x[2]===c)[0]);
+    return '<div class="tile"><div class="tt">'+c+' 班</div><div class="dd">'+esc(themeOf(c,rot)||'—')+'<br>'+days.join('、')+'</div></div>';
+  }).join('');
+}
+function renderWeek(week){
+  const plan=weeklyPlans.find(x=>Number(x.week)===Number(week));if(!plan)return;
+  const raw=plan.raw||{};
+  document.getElementById('weekTitle').textContent=(raw.w||'第'+week+'週')+' • '+(raw.theme||'');
+  document.getElementById('weekBody').innerHTML=
+    '<b>戶外</b> '+esc(raw.out||'—')+'<br><b>室內</b> '+esc(raw.in_act||'—')+
+    '<br><b>二年級</b> '+esc(plan.g2?.theme||'—')+'<br><b>三年級</b> '+esc(plan.g3?.theme||'—')+
+    (raw.tool?'<br><b>推薦教具</b> '+esc(raw.tool):'')+(raw.eval?'<br><b>評量重點</b> '+esc(raw.eval):'')+(raw.core?'<br><b>核心素養</b> '+esc(raw.core):'');
+  document.getElementById('weekSelect').value=String(week);
+}
+async function loadWeeks(){
+  const sel=document.getElementById('weekSelect');
+  sel.innerHTML=Array.from({length:40},(_,i)=>'<option value="'+(i+1)+'">第'+(i+1)+'週</option>').join('');
+  autoWeek=Math.min(40,Math.max(1,Math.floor(Math.round((mondayOf(now)-WEEK_ONE_MONDAY)/86400000)/7)+1));
+  sel.onchange=()=>renderWeek(Number(sel.value));
+  try{
+    const r=await fetch('plans/weekly_plans_all.json',{cache:'no-cache'});
+    if(!r.ok)throw new Error(r.status);
+    weeklyPlans=await r.json();renderWeek(autoWeek);
+  }catch(e){document.getElementById('weekTitle').textContent='40 週課程資料載入失敗，請重新整理或到 40 週課程地圖查看。'}
+}
+function renderScores(){
+  document.getElementById('scoreGrid').innerHTML=CLASSES.map(c=>
+    '<button class="'+(scoreStatus[c]?'done':'')+'" onclick="toggleScore(\''+c+'\')">'+(scoreStatus[c]?'✅':'⚪')+' '+c+'</button>').join('');
+}
+function toggleScore(c){scoreStatus[c]=!scoreStatus[c];
+  try{localStorage.setItem('scoreStatus',JSON.stringify(scoreStatus))}catch(e){}
+  renderScores();}
+function copyReflection(){
+  const rot=rotationAt(0);
+  const classes=(TIMETABLE[dow]||[]).map(x=>x[2]).join('、')||'無排課';
+  const text='【體育教學日報與反思記錄】\n日期：'+fmt(now)+'（星期'+'日一二三四五六'[dow]+'）\n授課班級：'+classes+'\n教學主題：'+(rot?'二年級 '+rot[1]+'；三年級 '+rot[2]:'依晨間簡報')+'\n\n一、課堂亮點與學生表現：\n'+(document.getElementById('refHighlight').value||'未填寫')+'\n\n二、教學卡點與動作困難：\n'+(document.getElementById('refBottleneck').value||'未填寫')+'\n\n三、教學者建議與下次改進：\n'+(document.getElementById('refSuggestion').value||'未填寫');
+  navigator.clipboard.writeText(text).then(()=>alert('📋 已複製完整日報反思文字！'));
+}
+try{
+  scoreStatus=JSON.parse(localStorage.getItem('scoreStatus')||'{}');
+  for(const [id,key] of [['refHighlight','refHighlight'],['refBottleneck','refBottleneck'],['refSuggestion','refSuggestion']]){
+    const v=localStorage.getItem(key);if(v)document.getElementById(id).value=v;
+    document.getElementById(id).addEventListener('input',e=>{try{localStorage.setItem(key,e.target.value)}catch(err){}});
+  }
+}catch(e){}
+function setWeather(w){weather=w;
+  document.getElementById('wSun').classList.toggle('on',w==='sun');
+  document.getElementById('wRain').classList.toggle('on',w==='rain');
+  renderToday();if(w==='rain')showPage('rain');}
+function showPage(p){
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  window.scrollTo(0,0);}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.p));
+renderToday();renderSched();renderRain();renderProg();renderScores();loadWeeks();
+</script></body></html>
