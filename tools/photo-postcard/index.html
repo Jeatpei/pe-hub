@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>照片明信片</title>
+<style>
+  *{box-sizing:border-box} body{font-family:"Noto Sans TC",system-ui,sans-serif;margin:0;background:#f1f5f9;color:#0f172a}
+  main{max-width:560px;margin:0 auto;padding:16px}
+  h1{font-size:26px;margin:8px 0} .note{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px;line-height:1.6}
+  label{display:block;font-weight:700;margin:16px 0 6px}
+  input,select,button{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px solid #cbd5e1;background:#fff}
+  button{background:#0f766e;color:#fff;font-weight:900;border:0;margin-top:16px;min-height:56px}
+  canvas{width:100%;height:auto;background:#fff;border-radius:16px;margin-top:16px;box-shadow:0 8px 24px rgba(15,23,42,.15)}
+  #warn{color:#b91c1c;font-weight:700;min-height:24px;line-height:1.5}
+  .colors{display:flex;gap:10px}.colors button{margin:0;min-height:48px}
+</style>
+</head>
+<body>
+<main>
+  <h1>📮 照片明信片</h1>
+  <p>我努力過的樣子，值得被記住。</p>
+  <div class="note">照片只在這支手機／這台電腦的瀏覽器裡合成，不上傳、不儲存，關掉頁面就消失。<br><strong>只下載到自己手機，不要公開上傳含孩子照片的圖卡。</strong></div>
+
+  <label for="photo">1. 選一張活動照片</label>
+  <input id="photo" type="file" accept="image/*">
+
+  <label for="template">2. 選一句話（也可以自己改）</label>
+  <select id="template"></select>
+  <input id="sentence" maxlength="40" aria-label="明信片句子">
+
+  <label for="cls">3. 班級（自由填，可留空）</label>
+  <input id="cls" maxlength="20" placeholder="例如：三年二班">
+  <label for="date">日期</label>
+  <input id="date" type="date">
+
+  <label>4. 邊框顏色</label>
+  <div class="colors">
+    <button type="button" data-color="#0f766e" style="background:#0f766e">青綠</button>
+    <button type="button" data-color="#ea580c" style="background:#ea580c">橘色</button>
+    <button type="button" data-color="#1d4ed8" style="background:#1d4ed8">藍色</button>
+  </div>
+
+  <p id="warn" role="alert"></p>
+  <canvas id="card" width="1080" height="1350"></canvas>
+  <button id="download" type="button">下載明信片 PNG（1080×1350）</button>
+  <p id="saveHint" style="line-height:1.6">儲存提示：iPhone／iPad 若按下載後開新分頁，請長按圖片選「儲存影像」或「加入照片」；Android 通常直接下載到「下載」資料夾，若開新分頁一樣長按圖片儲存。</p>
+</main>
+<script>
+"use strict";
+var TEMPLATES = [
+  "今天我沒有放棄。","輸了，先握手。","慢沒關係，不要停。","我幫隊友加油了。","球來了，我不躲。",
+  "練習讓我更穩。","我遵守規則，也尊重對手。","跌倒了，我自己站起來。","今天的我，比昨天勇敢。","謝謝隊友，我們一起完成。"
+];
+var MIN_FONT = 40, MAX_FONT = 72; // canvas 1080 寬；縮到下限仍太長就提示改短，不無限縮
+var MAX_SOURCE_DIM = 1872; // 照片區 936 寬的 2 倍；大圖先縮到這個尺寸再合成，避免低階手機記憶體爆掉
+// 純函式：等比例縮小尺寸（不放大）
+function downscaleSize(w, h, maxDim) {
+  var scale = Math.min(1, maxDim / Math.max(w, h));
+  return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
+}
+function isHeic(file) {
+  return /heic|heif/i.test(file.type || "") || /\.(heic|heif)$/i.test(file.name || "");
+}
+var DECODE_FAIL_MSG = "這張照片讀不出來（iPhone 的 HEIC 照片在部分瀏覽器會這樣）。請改選 JPG／PNG，或先把照片截圖，再選截圖那張。";
+
+// 純函式：量測函式注入，方便真執行驗證
+function fitFontSize(text, maxWidth, measure) {
+  for (var size = MAX_FONT; size >= MIN_FONT; size -= 4) {
+    if (measure(text, size) <= maxWidth) return { size: size, tooLong: false };
+  }
+  return { size: MIN_FONT, tooLong: true };
+}
+// EXIF orientation 1-8 -> 旋轉角度與是否鏡像（createImageBitmap 不支援時的備援）
+function orientationTransform(o) {
+  var map = {1:[0,false],2:[0,true],3:[180,false],4:[180,true],5:[90,true],6:[90,false],7:[270,true],8:[270,false]};
+  return map[o] || [0,false];
+}
+function parseExifOrientation(buffer) {
+  try {
+    var v = new DataView(buffer);
+    if (v.getUint16(0) !== 0xFFD8) return 1;
+    var offset = 2;
+    while (offset < v.byteLength - 4) {
+      var marker = v.getUint16(offset); offset += 2;
+      if (marker === 0xFFE1) {
+        var len = v.getUint16(offset);
+        if (v.getUint32(offset + 2) !== 0x45786966) return 1; // Exif
+        var tiff = offset + 8;
+        var little = v.getUint16(tiff) === 0x4949;
+        var ifd = tiff + v.getUint32(tiff + 4, little);
+        var entries = v.getUint16(ifd, little);
+        for (var i = 0; i < entries; i++) {
+          var e = ifd + 2 + i * 12;
+          if (v.getUint16(e, little) === 0x0112) return v.getUint16(e + 8, little);
+        }
+        return 1;
+      }
+      if ((marker & 0xFF00) !== 0xFF00) break;
+      offset += v.getUint16(offset);
+    }
+  } catch (err) { /* 非 JPEG 或無 EXIF */ }
+  return 1;
+}
+
+var state = { img: null, color: "#0f766e" };
+var canvas = document.getElementById("card"), ctx = canvas.getContext("2d");
+var warn = document.getElementById("warn");
+
+function draw() {
+  ctx.fillStyle = state.color; ctx.fillRect(0, 0, 1080, 1350);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(36, 36, 1008, 1278);
+  // 照片區 72,72,936x800，cover 裁切
+  ctx.save(); ctx.beginPath(); ctx.rect(72, 72, 936, 800); ctx.clip();
+  if (state.img) {
+    var scale = Math.max(936 / state.img.width, 800 / state.img.height);
+    var w = state.img.width * scale, h = state.img.height * scale;
+    ctx.drawImage(state.img, 72 + (936 - w) / 2, 72 + (800 - h) / 2, w, h);
+  } else {
+    ctx.fillStyle = "#e2e8f0"; ctx.fillRect(72, 72, 936, 800);
+    ctx.fillStyle = "#475569"; ctx.font = "700 48px 'Noto Sans TC',sans-serif";
+    ctx.textAlign = "center"; ctx.fillText("先選一張照片", 540, 480);
+  }
+  ctx.restore();
+
+  var sentence = document.getElementById("sentence").value.trim() || TEMPLATES[0];
+  var fit = fitFontSize(sentence, 900, function (t, s) {
+    ctx.font = "900 " + s + "px 'Noto Sans TC',sans-serif";
+    return ctx.measureText(t).width;
+  });
+  warn.textContent = fit.tooLong ? "這句太長了，縮到最小字級還是放不下，請改短一點。" : "";
+  ctx.fillStyle = "#0f172a"; ctx.textAlign = "center";
+  ctx.font = "900 " + fit.size + "px 'Noto Sans TC',sans-serif";
+  ctx.fillText(sentence, 540, 1000, 936);
+
+  var meta = [document.getElementById("cls").value.trim(), document.getElementById("date").value].filter(Boolean).join("　");
+  ctx.font = "500 40px 'Noto Sans TC',sans-serif"; ctx.fillStyle = "#475569";
+  if (meta) ctx.fillText(meta, 540, 1100, 936);
+  ctx.font = "700 36px 'Noto Sans TC',sans-serif"; ctx.fillStyle = state.color;
+  ctx.fillText("體育課上課中", 540, 1230);
+}
+
+// 大圖（4K 以上）先縮到圖卡需要的解析度，再進主 canvas 合成
+function shrinkToCard(source) {
+  var size = downscaleSize(source.width, source.height, MAX_SOURCE_DIM);
+  if (size.width === source.width && size.height === source.height) return source;
+  var c = document.createElement("canvas");
+  c.width = size.width; c.height = size.height;
+  c.getContext("2d").drawImage(source, 0, 0, size.width, size.height);
+  if (source.close) source.close(); // 釋放原始大圖 bitmap
+  return c;
+}
+
+async function loadPhoto(file) {
+  warn.textContent = "";
+  // 首選：瀏覽器依 EXIF 方向轉正（手機直拍不轉 90 度），canvas 重繪同時去掉 EXIF
+  if (window.createImageBitmap) {
+    try {
+      var bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+      state.img = shrinkToCard(bmp); draw(); return;
+    } catch (err) { /* 落到備援；HEIC 解不了也會走到下面的失敗提示 */ }
+  }
+  var orientation = 1;
+  try { orientation = parseExifOrientation(await file.arrayBuffer()); } catch (err) {}
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function () {
+    var t = orientationTransform(orientation), deg = t[0], mirror = t[1];
+    var oriented = img;
+    if (deg || mirror) {
+      var swap = deg === 90 || deg === 270;
+      var c = document.createElement("canvas");
+      c.width = swap ? img.height : img.width; c.height = swap ? img.width : img.height;
+      var g = c.getContext("2d");
+      g.translate(c.width / 2, c.height / 2); g.rotate(deg * Math.PI / 180);
+      if (mirror) g.scale(-1, 1);
+      g.drawImage(img, -img.width / 2, -img.height / 2);
+      oriented = c;
+    }
+    state.img = shrinkToCard(oriented);
+    URL.revokeObjectURL(url); draw();
+  };
+  img.onerror = function () {
+    // HEIC 等格式解碼失敗：給看得懂的提示，不白畫面、不卡住，原本的圖卡保留
+    URL.revokeObjectURL(url);
+    warn.textContent = DECODE_FAIL_MSG + (isHeic(file) ? "（這張就是 HEIC）" : "");
+  };
+  img.src = url;
+}
+
+var sel = document.getElementById("template");
+TEMPLATES.forEach(function (t) { var o = document.createElement("option"); o.textContent = t; sel.appendChild(o); });
+document.getElementById("sentence").value = TEMPLATES[0];
+document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+sel.addEventListener("change", function () { document.getElementById("sentence").value = sel.value; draw(); });
+["sentence", "cls", "date"].forEach(function (id) { document.getElementById(id).addEventListener("input", draw); });
+document.getElementById("photo").addEventListener("change", function (e) { if (e.target.files[0]) loadPhoto(e.target.files[0]); });
+document.querySelectorAll("[data-color]").forEach(function (b) {
+  b.addEventListener("click", function () { state.color = b.dataset.color; draw(); });
+});
+// 依裝置把儲存提示講到點上（靜態文字已含 iOS／Android 兩種，JS 再依 UA 強調）
+(function () {
+  var ua = navigator.userAgent || "", hint = document.getElementById("saveHint");
+  if (/iPhone|iPad|iPod/i.test(ua)) hint.textContent = "iPhone／iPad 儲存提示：按下載後若開新分頁，請長按圖片選「儲存影像」或「加入照片」，不一定直接進相簿。";
+  else if (/Android/i.test(ua)) hint.textContent = "Android 儲存提示：按下載通常直接存到「下載」資料夾；若開新分頁，請長按圖片選「下載圖片／儲存」。";
+})();
+document.getElementById("download").addEventListener("click", function () {
+  draw();
+  function save(href) {
+    var a = document.createElement("a");
+    a.download = "photo-postcard.png"; a.href = href; a.click();
+  }
+  if (canvas.toBlob) {
+    canvas.toBlob(function (blob) {
+      if (blob) { var u = URL.createObjectURL(blob); save(u); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+      else save(canvas.toDataURL("image/png"));
+    }, "image/png");
+  } else save(canvas.toDataURL("image/png"));
+});
+draw();
+</script>
+</body>
+</html>
