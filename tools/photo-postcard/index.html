@@ -191,7 +191,7 @@ async function loadPhoto(file) {
 var sel = document.getElementById("template");
 TEMPLATES.forEach(function (t) { var o = document.createElement("option"); o.textContent = t; sel.appendChild(o); });
 document.getElementById("sentence").value = TEMPLATES[0];
-document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+const _now=new Date();document.getElementById("date").value=_now.getFullYear()+"-"+String(_now.getMonth()+1).padStart(2,"0")+"-"+String(_now.getDate()).padStart(2,"0");
 sel.addEventListener("change", function () { document.getElementById("sentence").value = sel.value; draw(); });
 ["sentence", "cls", "date"].forEach(function (id) { document.getElementById(id).addEventListener("input", draw); });
 document.getElementById("photo").addEventListener("change", function (e) { if (e.target.files[0]) loadPhoto(e.target.files[0]); });
