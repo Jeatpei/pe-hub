@@ -42,7 +42,45 @@ nav button{flex:1;max-width:170px;border:1.5px solid rgba(251,191,36,.45);backgr
 nav button .ic{display:block;font-size:28px}
 nav button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color:#1c1206;border-color:#fbbf24}
 .rain-note{background:#fff7e0;border:1.5px dashed #c9a227;border-radius:14px;padding:16px 18px;font-size:17px;line-height:1.6;margin-bottom:6px}
-@media(max-width:560px){.next .cls{font-size:48px}h2{font-size:25px}nav button{font-size:15px}nav button .ic{font-size:24px}}
+@media(max-width:560px){
+header{flex-wrap:wrap;gap:8px 10px;padding:12px 14px}
+.logo{font-size:22px;letter-spacing:1px}
+.date{font-size:14px}
+.spacer{display:none}
+.weather{margin-left:auto}
+.weather button{font-size:15px;padding:8px 14px}
+main{padding:4px 10px 14px}
+.card{padding:18px 16px;border-radius:18px}
+h2{font-size:25px}
+.sub{font-size:15px;margin-bottom:14px;overflow-wrap:anywhere}
+.next{padding:20px;gap:12px}
+.next .cls{font-size:48px}
+.next .meta{font-size:17px;min-width:0;overflow-wrap:anywhere}
+.row{flex-wrap:wrap;gap:8px 10px;padding:12px 14px;font-size:17px}
+.row>*{min-width:0;overflow-wrap:anywhere}
+.row .t{min-width:0}
+.row .c{min-width:0;font-size:21px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:12px}
+.tile{padding:18px}
+.tile .tt{font-size:20px}
+.tile .dd{overflow-wrap:anywhere}
+.cat{font-size:19px}
+#schedTable{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{font-size:15px;table-layout:fixed}
+th,td{padding:9px 2px;overflow-wrap:anywhere}
+th:first-child{width:24%}
+td b{font-size:17px}
+.lesson{padding:16px;font-size:15px;overflow-wrap:anywhere}
+.lesson h3{font-size:19px}
+.rain-note{padding:14px;font-size:16px;overflow-wrap:anywhere}
+.vid{overflow-wrap:anywhere}
+select{max-width:100%}
+.scoregrid{grid-template-columns:repeat(auto-fill,minmax(min(104px,100%),1fr))}
+.bigbtn{width:100%;padding:14px 18px}
+nav{gap:6px;padding:10px 8px calc(12px + env(safe-area-inset-bottom))}
+nav button{font-size:14px;padding:10px 2px;min-width:0}
+nav button .ic{font-size:22px}
+}
 
 .lesson{background:#fff;border:1px solid #e3dcc2;border-radius:16px;padding:18px;margin-top:14px;font-size:16px;line-height:1.65}
 .lesson h3{color:#14532d;font-size:21px;margin-bottom:6px}
