@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨年握手大作戰｜紅藍對抗</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#2b4a7a,#12263f 60%,#0b1a2e);color:#fff;min-height:100vh}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px}
+  header{text-align:center;padding:10px 0 4px}
+  h1{margin:0;font-size:clamp(34px,6vw,58px);letter-spacing:.04em}
+  h1 .gold{color:#ffd166}
+  .sub{opacity:.85;font-size:clamp(16px,2.4vw,22px);margin-top:6px}
+  .score{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin:18px 0}
+  .team{border-radius:22px;padding:16px;text-align:center;transition:transform .15s,box-shadow .15s}
+  .team.red{background:linear-gradient(160deg,#e63946,#a4133c)}
+  .team.blue{background:linear-gradient(160deg,#4361ee,#3a0ca3)}
+  .team.turn{transform:scale(1.03);box-shadow:0 0 0 5px #ffd166,0 14px 34px rgba(0,0,0,.35)}
+  .team .name{font-size:clamp(20px,3vw,30px);font-weight:800}
+  .team .pts{font-size:clamp(48px,8vw,84px);font-weight:900;line-height:1.05}
+  .mid{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-width:118px}
+  .round{font-size:18px;opacity:.9}
+  .timer{font-size:44px;font-weight:900;color:#ffd166;line-height:1}
+  .bar{height:12px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:#ffd166;width:100%;transition:width .25s linear}
+  .card{background:rgba(255,255,255,.97);color:#17304f;border-radius:26px;padding:clamp(20px,4vw,38px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .kind{display:inline-block;background:#fff3d6;color:#8a5a00;font-weight:800;border-radius:99px;padding:6px 16px;font-size:18px}
+  .q{font-size:clamp(28px,4.6vw,44px);font-weight:900;line-height:1.35;margin:16px 0 8px}
+  .hint{font-size:clamp(17px,2.4vw,22px);color:#4a6482;margin-bottom:18px}
+  .opts{display:grid;gap:14px}
+  button{font:inherit;cursor:pointer;border:0;border-radius:18px}
+  .opt{text-align:left;background:#eef4fb;color:#17304f;font-size:clamp(22px,3.4vw,32px);font-weight:800;padding:20px 22px;transition:transform .1s,background .15s}
+  .opt:active{transform:scale(.985)}
+  .opt.right{background:#2a9d4a;color:#fff}
+  .opt.wrong{background:#d64545;color:#fff}
+  .opt:disabled{opacity:.92;cursor:default}
+  .judge{display:none;grid-template-columns:1fr 1fr;gap:14px}
+  .judge button{font-size:clamp(22px,3.4vw,32px);font-weight:900;color:#fff;padding:24px}
+  .judge .yes{background:#2a9d4a}.judge .no{background:#8d99ae}
+  .msg{min-height:44px;text-align:center;font-size:clamp(22px,3.4vw,32px);font-weight:900;margin:18px 0 4px;color:#ffd166}
+  .actions{text-align:center;margin-top:10px}
+  .big{background:#ffd166;color:#5b3b00;font-size:clamp(24px,3.6vw,34px);font-weight:900;padding:18px 44px;border-radius:99px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+  .big:active{transform:scale(.98)}
+  .shake{font-size:clamp(70px,14vw,130px);text-align:center;line-height:1.15}
+  .foot{text-align:center;opacity:.75;margin:16px 0 6px;font-size:16px}
+  canvas{position:fixed;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header>
+    <h1>🎆 跨年<span class="gold">握手</span>大作戰</h1>
+    <div class="sub">2026 最後一週・紅藍對抗｜贏了不驕傲，輸了先握手</div>
+  </header>
+
+  <div class="score">
+    <div class="team red" id="teamRed"><div class="name">🔴 紅隊</div><div class="pts" id="ptsRed">0</div></div>
+    <div class="mid"><div class="round" id="roundLabel">準備開始</div><div class="timer" id="timer">--</div></div>
+    <div class="team blue" id="teamBlue"><div class="name">🔵 藍隊</div><div class="pts" id="ptsBlue">0</div></div>
+  </div>
+  <div class="bar"><i id="barFill"></i></div>
+
+  <div class="msg" id="msg">兩隊站好，老師按開始！</div>
+
+  <main class="card" id="card">
+    <span class="kind" id="kind">玩法</span>
+    <div class="q" id="question">輪到哪一隊，哪一隊作答或挑戰。</div>
+    <div class="hint" id="hint">情境題選對得 1 分；動作挑戰全隊一起做，老師判定成功得 1 分。共 12 回合，最後兩隊握手收尾。</div>
+    <div class="opts" id="opts"></div>
+    <div class="judge" id="judge">
+      <button class="yes" id="judgeYes">✅ 挑戰成功 +1</button>
+      <button class="no" id="judgeNo">💪 再接再厲</button>
+    </div>
+  </main>
+
+  <div class="actions"><button class="big" id="mainBtn">▶ 開始比賽</button></div>
+  <div class="foot">觸屏大按鈕・答對答錯都有聲音・離線可玩</div>
+</div>
+
+<script>
+"use strict";
+// 情境題：三個選項長度刻意接近，避免「選最長的就會對」；正確答案位置在資料裡先平衡，顯示時再洗牌。
+const QUIZ = [
+  {q:"比賽輸了，第一件事先做什麼？", opts:["先和對手握握手","先轉身走回教室","先大聲抱怨裁判"], a:0},
+  {q:"隊友失誤了，你可以怎麼說？", opts:["都是你害我們輸","沒關係再加油喔","你不要再上場了"], a:1},
+  {q:"贏球之後，怎樣才有風度？", opts:["笑對手跑得太慢","把獎品全部拿走","謝謝對手陪我玩"], a:2},
+  {q:"裁判吹哨，你應該怎麼做？", opts:["立刻停下來聽好","繼續跑完這一球","跟裁判大聲爭辯"], a:0},
+  {q:"新同學不會玩，你會怎麼做？", opts:["叫他在旁邊看著","慢慢教他一起玩","笑他動作很奇怪"], a:1},
+  {q:"器材用完之後，要怎麼處理？", opts:["隨手丟在操場上","藏起來下次再用","收好放回器材室"], a:2},
+  {q:"跑步跌倒的同學在前面，你會？", opts:["停下來扶他起來","跨過去繼續往前","大聲笑他不小心"], a:0},
+  {q:"下課鐘響了，比賽還沒打完？", opts:["偷偷多打五分鐘","聽老師的安排走","把球抱走不還了"], a:1}
+];
+const ACTIONS = [
+  {q:"全隊原地跳繩動作 15 下，邊跳邊數出聲！", hint:"動作整齊、數到 15，老師判定成功。"},
+  {q:"兩兩面對面，互相擊掌 10 下再握手！", hint:"擊掌有節奏、最後握手看著對方眼睛。"},
+  {q:"全隊一起做金雞獨立，撐住 10 秒！", hint:"手扶膝蓋不算，腳放下就重來一次。"},
+  {q:"全隊排成一列，依序向對手隊鞠躬說謝謝！", hint:"聲音整齊、每個人都說到，老師判定成功。"}
+];
+// 12 回合：情境、情境、動作 交替，紅藍輪流
+const ROUNDS = [];
+for (let i = 0; i < 8; i++) {
+  ROUNDS.push({type:"quiz", data:QUIZ[i]});
+  if (i % 2 === 1) ROUNDS.push({type:"action", data:ACTIONS[(i-1)/2]});
+}
+
+let round = -1, score = {red:0, blue:0}, timerId = null, left = 0, locked = true, finished = false;
+const $ = id => document.getElementById(id);
+const teamOf = r => (r % 2 === 0 ? "red" : "blue");
+const teamName = t => (t === "red" ? "紅隊" : "藍隊");
+
+let audioCtx = null;
+function beep(freq, dur, delay, type) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + (delay || 0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+  } catch (e) { /* 無聲裝置不擋遊戲 */ }
+}
+const sndRight = () => { beep(660,.16,0); beep(880,.16,.13); beep(1175,.28,.26); };
+const sndWrong = () => { beep(220,.25,0,"triangle"); beep(165,.35,.18,"triangle"); };
+const sndFanfare = () => { [523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.32,i*.17,"triangle")); };
+
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function renderScore(){
+  $("ptsRed").textContent = score.red; $("ptsBlue").textContent = score.blue;
+  const turn = (!finished && round >= 0) ? teamOf(round) : null;
+  $("teamRed").classList.toggle("turn", turn === "red");
+  $("teamBlue").classList.toggle("turn", turn === "blue");
+}
+function startTimer(sec, onEnd){
+  clearInterval(timerId); left = sec;
+  const total = sec;
+  const tick = () => {
+    $("timer").textContent = Math.max(left,0);
+    $("barFill").style.width = (Math.max(left,0)/total*100) + "%";
+    if (left <= 3 && left > 0) beep(990,.08,0);
+    if (left <= 0) { clearInterval(timerId); onEnd(); }
+    left--;
+  };
+  tick(); timerId = setInterval(tick, 1000);
+}
+function stopTimer(){ clearInterval(timerId); $("timer").textContent = "--"; $("barFill").style.width = "100%"; }
+
+function nextRound(){
+  round++; locked = false;
+  if (round >= ROUNDS.length) return finish();
+  const r = ROUNDS[round], team = teamOf(round);
+  $("roundLabel").textContent = "第 " + (round+1) + " / " + ROUNDS.length + " 回合";
+  $("msg").textContent = "輪到" + teamName(team) + "！";
+  $("mainBtn").style.display = "none";
+  $("opts").innerHTML = ""; $("judge").style.display = "none";
+  renderScore();
+  if (r.type === "quiz") {
+    $("kind").textContent = "🤔 情境選擇";
+    $("question").textContent = r.data.q;
+    $("hint").textContent = teamName(team) + "一起討論，15 秒內點一個答案。";
+    const order = shuffle(r.data.opts.map((text,i)=>({text, ok:i===r.data.a})));
+    order.forEach(o => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.textContent = o.text;
+      b.onclick = () => answer(b, o.ok, team);
+      $("opts").appendChild(b);
+    });
+    startTimer(15, () => { if (!locked) answer(null, false, team, true); });
+  } else {
+    $("kind").textContent = "🏃 動作挑戰";
+    $("question").textContent = r.data.q;
+    $("hint").textContent = r.data.hint;
+    $("judge").style.display = "grid";
+    startTimer(30, () => { $("msg").textContent = "時間到！老師判定挑戰結果。"; });
+  }
+}
+function answer(btn, ok, team, timeout){
+  if (locked) return; locked = true; stopTimer();
+  [...$("opts").children].forEach(b => {
+    b.disabled = true;
+    const cur = ROUNDS[round].data;
+    if (b.textContent === cur.opts[cur.a]) b.classList.add("right");
+  });
+  if (ok) { score[team]++; sndRight(); $("msg").textContent = "🎉 答對了！" + teamName(team) + " +1 分"; }
+  else {
+    if (btn) btn.classList.add("wrong");
+    sndWrong();
+    $("msg").textContent = timeout ? "⏰ 時間到！正確答案亮起來了。" : "💡 差一點！正確答案亮起來了。";
+  }
+  renderScore(); showNext();
+}
+function judge(ok){
+  if (locked) return; locked = true; stopTimer();
+  const team = teamOf(round);
+  if (ok) { score[team]++; sndRight(); $("msg").textContent = "🎉 挑戰成功！" + teamName(team) + " +1 分"; }
+  else { sndWrong(); $("msg").textContent = "💪 沒關係，下一回合再拚！"; }
+  $("judge").style.display = "none";
+  renderScore(); showNext();
+}
+function showNext(){
+  const b = $("mainBtn");
+  b.style.display = ""; b.textContent = (round + 1 >= ROUNDS.length) ? "🏁 看結果" : "下一回合 ▶";
+}
+function finish(){
+  finished = true; stopTimer(); renderScore(); sndFanfare(); confetti();
+  $("roundLabel").textContent = "比賽結束";
+  $("kind").textContent = "🤝 握手收尾";
+  const win = score.red === score.blue ? "兩隊平手，都是好對手！" :
+    (score.red > score.blue ? "🔴 紅隊獲勝！" : "🔵 藍隊獲勝！");
+  $("question").innerHTML = '<div class="shake">🤝</div>' + win;
+  $("hint").textContent = "最後一步：兩隊面對面，依序握手，說一句「謝謝你陪我玩，2027 見！」";
+  $("opts").innerHTML = ""; $("judge").style.display = "none";
+  $("msg").textContent = "贏了不驕傲，輸了先握手。";
+  const b = $("mainBtn"); b.style.display = ""; b.textContent = "🔁 再玩一次";
+}
+function confetti(){
+  const c = $("confetti"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const parts = Array.from({length:160}, () => ({
+    x: Math.random()*c.width, y: -20 - Math.random()*c.height*0.4,
+    w: 6+Math.random()*8, h: 8+Math.random()*10, vy: 2+Math.random()*3.5,
+    vx: -1.5+Math.random()*3, rot: Math.random()*Math.PI,
+    color: ["#ffd166","#e63946","#4361ee","#2a9d4a","#ffffff"][Math.floor(Math.random()*5)]
+  }));
+  const t0 = performance.now();
+  (function frame(t){
+    x.clearRect(0,0,c.width,c.height);
+    parts.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.rot+=0.05;
+      x.save(); x.translate(p.x,p.y); x.rotate(p.rot); x.fillStyle=p.color;
+      x.fillRect(-p.w/2,-p.h/2,p.w,p.h); x.restore(); });
+    if (t - t0 < 3800) requestAnimationFrame(frame); else x.clearRect(0,0,c.width,c.height);
+  })(t0);
+}
+$("mainBtn").onclick = () => {
+  if (finished) { round = -1; score = {red:0,blue:0}; finished = false; }
+  nextRound();
+};
+$("judgeYes").onclick = () => judge(true);
+$("judgeNo").onclick = () => judge(false);
+renderScore();
+</script>
+</body>
+</html>
