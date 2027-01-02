@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>互動黑板｜抽座號・分組・計時・比分</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#faf7ef;color:#24352a;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;padding:20px 16px 48px}
+  .wrap{max-width:1080px;margin:0 auto}
+  .eyebrow{color:#2e7d4f;font-weight:700;letter-spacing:.12em;font-size:14px}
+  h1{font-size:clamp(32px,6vw,52px);line-height:1.15;margin:6px 0 4px}
+  h1 .hl{background:linear-gradient(transparent 62%,#f5d67b 62%);padding:0 4px}
+  .sub{color:#5a6b5e;font-size:17px;margin-bottom:20px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 2px 14px rgba(46,80,55,.08);margin-bottom:18px}
+  .bar label{font-weight:700}
+  select,input[type=number]{font-size:18px;padding:10px 12px;border:2px solid #d8e2d4;border-radius:12px;background:#fff;min-height:52px}
+  .pill{background:#eef5e9;color:#2e7d4f;border-radius:999px;padding:8px 14px;font-weight:700}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 2px 14px rgba(46,80,55,.08)}
+  .card h2{font-size:24px;margin-bottom:4px}
+  .card .hint{color:#5a6b5e;font-size:15px;margin-bottom:14px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;min-height:56px;padding:12px 20px;font-size:18px;font-weight:700;transition:transform .08s}
+  button:active{transform:scale(.97)}
+  .btn-main{background:#2e7d4f;color:#fff}
+  .btn-amber{background:#e9a13b;color:#fff}
+  .btn-soft{background:#eef5e9;color:#2e7d4f}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .seats{display:flex;flex-wrap:wrap;gap:8px}
+  .seat{width:52px;height:52px;border-radius:14px;background:#eef5e9;color:#24352a;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid transparent;user-select:none}
+  .seat.absent{background:#f3e2e2;color:#b05555;text-decoration:line-through;border-color:#e3b8b8}
+  .seat.picked{background:#f5d67b;border-color:#e9a13b}
+  .big{font-size:clamp(72px,14vw,120px);font-weight:800;text-align:center;line-height:1.1;color:#2e7d4f;min-height:1.1em}
+  .big.warn{color:#d9534f}
+  .history{text-align:center;color:#5a6b5e;min-height:24px;font-size:16px}
+  .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px}
+  .group{border-radius:16px;padding:14px;text-align:center}
+  .group h3{font-size:18px;margin-bottom:8px}
+  .group .members{font-size:20px;font-weight:700;line-height:1.7;word-break:break-all}
+  .g0{background:#fdecec}.g1{background:#e8f0fe}.g2{background:#eef5e9}.g3{background:#fdf3e0}.g4{background:#f1eafd}.g5{background:#e6f6f5}
+  .score{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .team{border-radius:18px;padding:16px;text-align:center}
+  .team.red{background:#fdecec}.team.blue{background:#e8f0fe}
+  .team .name{font-size:20px;font-weight:800}
+  .team.red .name{color:#c0392b}.team.blue .name{color:#2456a6}
+  .team .num{font-size:84px;font-weight:800;line-height:1.1}
+  .team .ops{display:flex;gap:8px;justify-content:center}
+  .team .ops button{min-width:64px;font-size:22px}
+  .foot{margin-top:22px;color:#8a978c;font-size:14px;text-align:center}
+  .foot button{min-height:40px;font-size:14px;background:none;color:#8a978c;text-decoration:underline;padding:6px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#24352a;color:#fff;padding:14px 22px;border-radius:999px;font-size:17px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">體育課互動黑板</div>
+  <h1>一塊黑板，<span class="hl">上課就夠</span></h1>
+  <p class="sub">只用座號、不上傳、不註冊。勾好請假，抽籤分組自動跳過。</p>
+
+  <div class="bar">
+    <label for="cls">班級</label>
+    <select id="cls"></select>
+    <label for="seatCount">座號到</label>
+    <input type="number" id="seatCount" min="1" max="45" value="28" style="width:84px">
+    <span class="pill" id="presentPill"></span>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>今天誰沒來？</h2>
+      <p class="hint">點座號勾請假，再點一次取消。只記今天，明天自動歸零。</p>
+      <div class="seats" id="seats"></div>
+    </section>
+
+    <section class="card">
+      <h2>抽座號</h2>
+      <p class="hint">請假的自動跳過。勾「不重複」一輪抽完才重置。</p>
+      <div class="big" id="drawBig">？</div>
+      <div class="history" id="drawHistory"></div>
+      <div class="btn-row">
+        <button class="btn-main" id="drawBtn" style="flex:1">抽一個</button>
+        <button class="btn-soft" id="drawReset">重置本輪</button>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" id="noRepeat" checked style="width:22px;height:22px">不重複</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>隨機分組</h2>
+      <p class="hint">請假不入組。紅藍對抗選 2 組。</p>
+      <div class="btn-row" style="margin-top:0">
+        <select id="groupCount">
+          <option value="2" selected>2 組（紅藍）</option>
+          <option value="3">3 組</option><option value="4">4 組</option><option value="6">6 組</option>
+        </select>
+        <button class="btn-amber" id="groupBtn" style="flex:1">分組</button>
+      </div>
+      <div class="groups" id="groups"></div>
+    </section>
+
+    <section class="card">
+      <h2>計時器</h2>
+      <p class="hint">最後 5 秒變紅＋嗶聲，時間到長嗶。</p>
+      <div class="big" id="timerBig">01:00</div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn-soft preset" data-sec="30">30秒</button>
+        <button class="btn-soft preset" data-sec="60">1分</button>
+        <button class="btn-soft preset" data-sec="180">3分</button>
+        <button class="btn-soft preset" data-sec="300">5分</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-main" id="timerToggle" style="flex:1">開始</button>
+        <button class="btn-soft" id="timerReset">重置</button>
+      </div>
+    </section>
+
+    <section class="card" style="grid-column:1/-1">
+      <h2>紅藍比分</h2>
+      <p class="hint">點 ＋1 加分，−1 扣分。</p>
+      <div class="score">
+        <div class="team red"><div class="name">紅隊</div><div class="num" id="scoreRed">0</div>
+          <div class="ops"><button class="btn-soft" data-team="red" data-d="-1">−1</button><button class="btn-main" data-team="red" data-d="1">＋1</button></div></div>
+        <div class="team blue"><div class="name">藍隊</div><div class="num" id="scoreBlue">0</div>
+          <div class="ops"><button class="btn-soft" data-team="blue" data-d="-1">−1</button><button class="btn-main" data-team="blue" data-d="1">＋1</button></div></div>
+      </div>
+      <div class="btn-row" style="justify-content:center"><button class="btn-soft" id="scoreReset">比分歸零</button></div>
+    </section>
+  </div>
+
+  <p class="foot">資料只存在這台裝置的瀏覽器（localStorage），沒有姓名、沒有上傳。<button id="clearAll">清除本機資料</button></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const CLASSES=["201","207","209","302","303","304","305","306","307","308"];
+const today=new Date().toISOString().slice(0,10);
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+let classes=load("cb_classes",{});
+CLASSES.forEach(c=>{if(!classes[c])classes[c]={seats:28}});
+let cur=new URLSearchParams(location.search).get("class");
+if(!CLASSES.includes(cur))cur=load("cb_last_class","307");
+let absent=new Set(load("cb_absent_"+today+"_"+cur,[]));
+let drawn=load("cb_drawn_"+cur,[]);
+let scores={red:0,blue:0};
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function seatsN(){return classes[cur].seats}
+function present(){const a=[];for(let i=1;i<=seatsN();i++)if(!absent.has(i))a.push(i);return a}
+
+function renderSeats(){
+  const box=$("seats");box.innerHTML="";
+  for(let i=1;i<=seatsN();i++){
+    const d=document.createElement("div");
+    d.className="seat"+(absent.has(i)?" absent":"");
+    d.textContent=i;d.dataset.seat=i;
+    d.onclick=()=>{absent.has(i)?absent.delete(i):absent.add(i);
+      save("cb_absent_"+today+"_"+cur,[...absent]);renderSeats()};
+    box.appendChild(d);
+  }
+  $("presentPill").textContent=cur+" 班到場 "+present().length+" 人"+(absent.size?"（請假 "+absent.size+"）":"");
+  $("drawHistory").textContent=drawn.length?"本輪已抽："+drawn.join("、"):"";
+}
+function switchClass(c){
+  cur=c;save("cb_last_class",c);
+  absent=new Set(load("cb_absent_"+today+"_"+cur,[]));
+  drawn=load("cb_drawn_"+cur,[]);
+  $("cls").value=c;$("seatCount").value=seatsN();
+  $("drawBig").textContent="？";$("groups").innerHTML="";
+  renderSeats();
+}
+CLASSES.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;$("cls").appendChild(o)});
+$("cls").onchange=e=>switchClass(e.target.value);
+$("seatCount").onchange=e=>{
+  let n=Math.max(1,Math.min(45,parseInt(e.target.value)||28));
+  classes[cur].seats=n;save("cb_classes",classes);
+  absent=new Set([...absent].filter(s=>s<=n));save("cb_absent_"+today+"_"+cur,[...absent]);
+  renderSeats();
+};
+
+/* 抽座號 */
+let drawing=false;
+$("drawBtn").onclick=()=>{
+  if(drawing)return;
+  let pool=present();
+  if($("noRepeat").checked)pool=pool.filter(s=>!drawn.includes(s));
+  if(!pool.length){toast(present().length?"本輪抽完了，按重置再抽":"全班都請假？先確認勾選");return}
+  drawing=true;let ticks=0;
+  const iv=setInterval(()=>{
+    $("drawBig").textContent=pool[Math.floor(Math.random()*pool.length)];
+    if(++ticks>=14){
+      clearInterval(iv);drawing=false;
+      const pick=pool[Math.floor(Math.random()*pool.length)];
+      $("drawBig").textContent=pick;
+      if($("noRepeat").checked){drawn.push(pick);save("cb_drawn_"+cur,drawn)}
+      document.querySelectorAll(".seat").forEach(el=>el.classList.toggle("picked",+el.dataset.seat===pick));
+      renderSeats();
+      document.querySelectorAll(".seat").forEach(el=>el.classList.toggle("picked",+el.dataset.seat===pick));
+      beep(880,.15);
+    }
+  },70);
+};
+$("drawReset").onclick=()=>{drawn=[];save("cb_drawn_"+cur,[]);$("drawBig").textContent="？";renderSeats();toast("本輪已重置")};
+
+/* 分組 */
+$("groupBtn").onclick=()=>{
+  const pool=present().slice();
+  if(pool.length<2){toast("到場人數太少，無法分組");return}
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const n=parseInt($("groupCount").value);
+  const names=n===2?["紅隊","藍隊"]:Array.from({length:n},(_,i)=>"第 "+(i+1)+" 組");
+  const groups=Array.from({length:n},()=>[]);
+  pool.forEach((s,i)=>groups[i%n].push(s));
+  $("groups").innerHTML=groups.map((g,i)=>
+    `<div class="group g${i%6}"><h3>${names[i]}（${g.length}人）</h3><div class="members">${g.sort((a,b)=>a-b).join("、")}</div></div>`).join("");
+  beep(660,.12);
+};
+
+/* 計時器 */
+let remain=60,total=60,timerIv=null;
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function renderTimer(){$("timerBig").textContent=fmt(remain);$("timerBig").classList.toggle("warn",remain<=5&&remain>0)}
+document.querySelectorAll(".preset").forEach(b=>b.onclick=()=>{stopTimer();total=remain=+b.dataset.sec;renderTimer()});
+function stopTimer(){clearInterval(timerIv);timerIv=null;$("timerToggle").textContent="開始"}
+$("timerToggle").onclick=()=>{
+  if(timerIv){stopTimer();return}
+  if(remain<=0)remain=total;
+  $("timerToggle").textContent="暫停";
+  timerIv=setInterval(()=>{
+    remain--;renderTimer();
+    if(remain<=5&&remain>0)beep(880,.1);
+    if(remain<=0){stopTimer();beep(1200,.6);toast("時間到！")}
+  },1000);
+};
+$("timerReset").onclick=()=>{stopTimer();remain=total;renderTimer()};
+
+/* 比分 */
+document.querySelectorAll("[data-team]").forEach(b=>b.onclick=()=>{
+  const t=b.dataset.team;scores[t]=Math.max(0,scores[t]+ +b.dataset.d);
+  $("scoreRed").textContent=scores.red;$("scoreBlue").textContent=scores.blue;
+  if(+b.dataset.d>0)beep(t==="red"?740:620,.1);
+});
+$("scoreReset").onclick=()=>{scores={red:0,blue:0};$("scoreRed").textContent=0;$("scoreBlue").textContent=0};
+
+$("clearAll").onclick=()=>{
+  Object.keys(localStorage).filter(k=>k.startsWith("cb_")).forEach(k=>localStorage.removeItem(k));
+  classes={};CLASSES.forEach(c=>classes[c]={seats:28});
+  absent=new Set();drawn=[];switchClass(cur);toast("本機資料已清除");
+};
+
+/* 清 7 天前的請假鍵 */
+Object.keys(localStorage).filter(k=>k.startsWith("cb_absent_")).forEach(k=>{
+  const d=k.split("_")[2];
+  if(d&&(Date.now()-new Date(d).getTime())>7*864e5)localStorage.removeItem(k);
+});
+
+let audioCtx=null;
+function beep(freq,dur){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.frequency.value=freq;o.connect(g);g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(.25,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+    o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+
+switchClass(cur);renderTimer();
+</script>
+</body>
+</html>
