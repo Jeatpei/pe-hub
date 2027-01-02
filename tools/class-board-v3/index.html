@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>互動黑板 v3｜課堂工作台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#faf7ef;--ink:#24352a;--mut:#5a6b5e;--green:#2e7d4f;--deep:#1e4d33;--amber:#e9a13b;--soft:#eef5e9;--line:#d8e2d4;--red:#d9534f;--blue:#3b6ea5}
+body{background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;padding:16px 14px 56px}
+.wrap{max-width:1180px;margin:0 auto}button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;min-height:56px;padding:12px 20px;font-size:18px;font-weight:700;background:var(--soft);color:var(--green)}
+button:active{transform:scale(.97)}.btn-main{background:var(--green);color:#fff}.btn-amber{background:var(--amber);color:#fff}
+select,input,textarea{font-family:inherit;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;min-height:52px;color:var(--ink)}
+.topbar{position:sticky;top:8px;z-index:50;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:rgba(255,255,255,.95);border-radius:20px;padding:12px 16px;box-shadow:0 4px 20px rgba(46,80,55,.12);margin-bottom:16px}
+.logo{background:var(--deep);color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:18px}
+.clock{margin-left:auto;text-align:right}.clock .time{font-size:28px;font-weight:800}.clock .period{color:var(--mut);font-size:15px;font-weight:700}
+.note{background:#fdf3e0;border:2px dashed var(--amber);border-radius:16px;padding:12px 16px;margin-bottom:16px;font-size:16px}
+h1{font-size:clamp(30px,5.5vw,48px);line-height:1.15}h1 .hl{background:linear-gradient(transparent 62%,#f5d67b 62%)}
+.sub{color:var(--mut);font-size:17px;margin:8px 0 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.tab{flex:1;min-width:130px;background:#fff;color:var(--mut);border:2px solid var(--line)}.tab.on{background:var(--green);color:#fff}
+.panel{display:none}.panel.on{display:block}.card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 2px 14px rgba(46,80,55,.08);margin-bottom:18px}
+.card h2{font-size:24px}.hint{color:var(--mut);font-size:15px;margin:6px 0 14px;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.pill{background:var(--soft);color:var(--green);border-radius:999px;padding:8px 14px;font-weight:700}.pill.warn{background:#fdecec;color:#b03a3a}
+.seats{display:flex;flex-wrap:wrap;gap:8px}.seat{width:56px;height:56px;border-radius:14px;background:var(--soft);font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid transparent;user-select:none}
+.seat.absent{background:#f3e2e2;color:#b05555;text-decoration:line-through}.seat.joined{background:#d9ecd2;border-color:var(--green)}
+.big{font-size:clamp(64px,12vw,110px);font-weight:800;text-align:center;line-height:1.1;color:var(--green)}.big.warn{color:var(--red)}
+.history{text-align:center;color:var(--mut);min-height:24px}.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
+.group{border-radius:16px;padding:14px;text-align:center}.g0{background:#fdecec}.g1{background:#e8f0fe}.g2{background:#eef5e9}.g3{background:#fdf3e0}.g4{background:#f1eafd}.g5{background:#e6f6f5}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:14px}.team{border-radius:18px;padding:16px;text-align:center}.team.red{background:#fdecec}.team.blue{background:#e8f0fe}.team .pts{font-size:64px;font-weight:800}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.tools button{min-height:52px;font-size:16px;padding:10px 16px}.tools button.off{opacity:.45}
+#board{position:relative;background:linear-gradient(160deg,#245c3d,#1e4d33);border:10px solid #8a6a45;border-radius:18px;min-height:760px;overflow:hidden;touch-action:none}
+.widget{position:absolute;width:280px;background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,.28);overflow:hidden}
+.whead{background:var(--soft);padding:10px 14px;font-weight:800;cursor:grab;user-select:none;touch-action:none;display:flex;justify-content:space-between}
+.wbody{padding:14px}.widget .big{font-size:60px}.widget button{min-height:52px;font-size:16px;padding:10px 14px}
+.widget textarea{width:100%;min-height:100px;background:#fffbe8}
+.meter{height:26px;background:#e6ece2;border-radius:999px;overflow:hidden}.meter>div{height:100%;width:0;background:var(--green)}.meter>div.loud{background:var(--red)}
+.vote-opt{display:flex;gap:8px;align-items:center;margin:8px 0}.vote-opt button{flex:1;text-align:left}.bar{height:14px;background:#e6ece2;border-radius:99px;overflow:hidden}.bar>div{height:100%;background:var(--amber)}
+.lights{display:flex;gap:14px;justify-content:center;padding:8px}.light{width:64px;height:64px;border-radius:50%;opacity:.22;border:4px solid #ddd}.light.on{opacity:1;box-shadow:0 0 24px currentColor}
+.jar{font-size:34px;text-align:center;letter-spacing:2px;word-break:break-all;min-height:48px}
+.magic{display:block;text-decoration:none;background:linear-gradient(135deg,#2e7d4f,#1e4d33);color:#fff;border-radius:16px;padding:18px;text-align:center;font-size:20px;font-weight:800}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choices button{min-height:84px;font-size:24px}.choices button.sel{background:var(--amber);color:#fff}
+.foot{color:var(--mut);font-size:15px;text-align:center;margin-top:10px;line-height:1.7}
+@media(max-width:640px){.widget{width:min(280px,calc(100vw - 70px))}.clock .time{font-size:22px}}
+</style></head><body><div class="wrap">
+<div class="topbar"><div class="logo">🌿 課堂工作台 v3</div>
+<select id="classSel" aria-label="班級"></select>
+<select id="modeSel" aria-label="模式"><option value="teacher">👩‍🏫 老師大屏</option><option value="student">🙋 學生搶答</option><option value="remote">📱 手機遙控</option></select>
+<button id="fsBtn">⛶ 全螢幕</button>
+<div class="clock"><div class="time" id="clock">--:--</div><div class="period" id="period"></div></div></div>
+
+<div class="note" id="demoNote"><b>示範班級直接試玩，而且會存：</b>點名、比分、黑板版面、投票、集點都存在這台裝置，重新整理不消失。只用座號、不含姓名、不上傳。</div>
+<h1>上課當下，<span class="hl">一塊黑板就夠</span></h1>
+<p class="sub" id="modeSub">一份班級狀態驅動全站：點名、抽籤、分組、比分、搶答全部連動。</p>
+
+<div id="teacherUI">
+<div class="tabs">
+<button class="tab on" data-panel="boardPanel">🖍️ 互動黑板</button>
+<button class="tab" data-panel="rollPanel">✅ 點名・請假</button>
+<button class="tab" data-panel="drawPanel">🎲 抽籤・分組</button>
+<button class="tab" data-panel="quizPanel">🙋 搶答大廳</button>
+<button class="tab" data-panel="scorePanel">🏆 紅藍比分</button></div>
+
+<section class="panel on" id="boardPanel">
+<div class="tools" id="templateTools"></div>
+<div class="tools" id="widgetToggles"></div>
+<div id="board"></div>
+<p class="foot">拖曳標題列排版（自動夾在黑板內）・位置即存・可復原・範本一鍵切換</p></section>
+
+<section class="panel" id="rollPanel"><div class="card"><h2>點名・請假</h2>
+<p class="hint">點座號切換請假，只記今天。抽籤、分組、學生搶答入座都自動排除請假。</p>
+<div class="row" style="margin:0 0 14px"><span class="pill" id="statPresent"></span><span class="pill warn" id="statAbsent"></span>
+<label>人數 <input type="number" id="sizeInput" min="1" max="45" style="width:90px"></label>
+<button id="clearAbsent">清除請假</button></div><div class="seats" id="rollSeats"></div></div></section>
+
+<section class="panel" id="drawPanel">
+<div class="card"><h2>公平抽座號</h2><div class="big" id="drawBig">？</div><div class="history" id="drawHistory"></div>
+<div class="row" style="justify-content:center"><button class="btn-main" id="drawBtn">抽一個</button>
+<button id="noRepeatBtn"></button><button id="drawReset">重設本輪</button></div></div>
+<div class="card"><h2>隨機分組</h2><div class="row">
+<button data-groups="2">分 2 組</button><button data-groups="3">分 3 組</button><button data-groups="4">分 4 組</button><button data-groups="6">分 6 組</button></div>
+<div class="groups" id="groups"></div></div></section>
+
+<section class="panel" id="quizPanel"><div class="card"><h2>🙋 平板搶答大廳</h2>
+<p class="hint" id="roomHint"></p>
+<div class="row"><span class="pill" id="roomCode"></span><span class="pill" id="joinedCount"></span>
+<button id="newRoom">換新房號</button><button id="quizReset">清空作答</button></div>
+<p class="hint" style="margin-top:14px">學生入口（同裝置分頁可即時同步試玩）：<br><code id="studentLink"></code></p>
+<div class="seats" id="quizSeats" style="margin-top:12px"></div>
+<div id="quizStats" class="hint" style="margin-top:14px"></div></div></section>
+
+<section class="panel" id="scorePanel"><div class="card"><h2>紅藍比分</h2><div class="score" id="scoreMain"></div>
+<div class="row" style="justify-content:center"><button id="scoreReset">比分歸零</button></div></div></section>
+</div>
+
+<div id="studentUI" style="display:none"><div class="card"><h2>🙋 學生搶答</h2>
+<p class="hint" id="studentHint"></p>
+<div class="row"><label>我的座號 <input type="number" id="mySeat" min="1" max="45" style="width:110px"></label>
+<button class="btn-main" id="joinBtn">入座</button><span class="pill" id="joinState">尚未入座</span></div>
+<h2 style="margin-top:22px" id="quizQ"></h2><div class="choices" id="quizChoices" style="margin-top:14px"></div>
+<p class="hint" id="answerState"></p></div></div>
+
+<div id="remoteUI" style="display:none"><div class="card"><h2>📱 手機遙控</h2>
+<p class="hint">原型：同瀏覽器分頁即時同步（local-first）。跨裝置真遙控需即時通道，下一階段，不假裝已連上。</p>
+<div class="row"><button class="btn-main" id="remoteDraw">🎲 抽座號</button><button id="remoteTimer">⏱ 計時 1 分</button>
+<button id="remoteJar">⭐ 集點 +1</button><button id="remoteLight">🚦 切換號誌</button></div>
+<div class="big" id="remoteBig">？</div><div class="history" id="remoteHint"></div></div></div>
+
+<p class="foot">只用座號・本機儲存・不含姓名・不註冊不付費<br>入口參數：?mode=teacher / student / remote，可加 &amp;class=307&amp;room=123456</p>
+</div>
+<script>
+"use strict";
+/* ===== 中央班級狀態 single source of truth ===== */
+var CLASSES=["示範班","201","207","209","302","303","304","305","306","307","308"];
+var KEY="class-board-v3", params=new URLSearchParams(location.search);
+var MODE=["teacher","student","remote"].indexOf(params.get("mode"))>=0?params.get("mode"):"teacher";
+function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function roomGen(){return String(Math.floor(100000+Math.random()*900000));}
+function defaults(){var s={cls:"示範班",sizes:{},absent:{},scores:{red:0,blue:0},picked:[],noRepeat:true,
+ note:"今天的提醒寫在這裡…",layout:{},hidden:{},vote:{opts:["贊成","反對","再想想"],counts:[0,0,0]},
+ traffic:"green",jar:{stars:0,goal:20},room:roomGen(),
+ quiz:{q:"暖身時身體不舒服，應該怎麼做？",choices:["硬撐跑完","告訴老師先休息","躲起來不說","跟同學比賽"],answers:{},joined:{}}};
+ CLASSES.forEach(function(c){s.sizes[c]=28;});s.absent["示範班|"+today()]=[5,12];return s;}
+var S;try{S=JSON.parse(localStorage.getItem(KEY))||defaults();}catch(e){S=defaults();}
+if(!S.quiz||!S.vote)S=defaults();
+if(params.get("class")&&CLASSES.indexOf(params.get("class"))>=0)S.cls=params.get("class");
+if(params.get("room"))S.room=params.get("room");
+var listeners=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function emit(){save();listeners.forEach(function(f){f();});}
+function subscribe(f){listeners.push(f);}
+function act(fn){fn(S);emit();} /* 所有變更走 act -> 落地 -> 通知渲染 */
+window.addEventListener("storage",function(e){if(e.key===KEY&&e.newValue){try{S=JSON.parse(e.newValue);listeners.forEach(function(f){f();});}catch(err){}}});
+function size(){return S.sizes[S.cls]||28;}
+function aKey(){return S.cls+"|"+today();}
+function absentSet(){return new Set(S.absent[aKey()]||[]);}
+function present(){var a=absentSet(),r=[];for(var i=1;i<=size();i++)if(!a.has(i))r.push(i);return r;}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function $(id){return document.getElementById(id);}
+function beep(f,ms){try{var c=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.value=.15;o.start();setTimeout(function(){o.stop();},ms);}catch(e){}}
+
+/* ===== 頂列 / 模式 ===== */
+CLASSES.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c==="示範班"?"示範班（試玩）":c+" 班";$("classSel").appendChild(o);});
+$("classSel").value=S.cls;$("modeSel").value=MODE;
+$("classSel").onchange=function(){act(function(s){s.cls=$("classSel").value;s.picked=[];});};
+$("modeSel").onchange=function(){var u=new URL(location.href);u.searchParams.set("mode",$("modeSel").value);u.searchParams.set("class",S.cls);u.searchParams.set("room",S.room);location.href=u.toString();};
+$("teacherUI").style.display=MODE==="teacher"?"":"none";
+$("studentUI").style.display=MODE==="student"?"":"none";
+$("remoteUI").style.display=MODE==="remote"?"":"none";
+if(MODE!=="teacher")$("modeSub").textContent=MODE==="student"?"輸入座號入座，請假座號不能入座。":"老師走動操作，大屏同步顯示。";
+var PERIODS=[["第1節","08:40","09:20"],["第2節","09:30","10:10"],["第3節","10:30","11:10"],["第4節","11:20","12:00"],["午餐午休","12:00","13:05"],["第5節","13:05","13:45"],["第6節","13:55","14:35"],["第7節","14:50","15:30"]];
+function mins(s){var p=s.split(":");return(+p[0])*60+(+p[1]);}
+function tick(){var d=new Date(),now=d.getHours()*60+d.getMinutes(),label="課前／放學後";
+ for(var i=0;i<PERIODS.length;i++){if(now>=mins(PERIODS[i][1])&&now<mins(PERIODS[i][2])){label="現在 "+PERIODS[i][0];break;}if(now<mins(PERIODS[i][1])){label="下一節 "+PERIODS[i][0]+" "+PERIODS[i][1];break;}}
+ $("clock").textContent=d.toLocaleTimeString("zh-TW",{hour12:false});$("period").textContent=(d.getMonth()+1)+"/"+d.getDate()+"・"+label+"・"+S.cls;}
+tick();setInterval(tick,1000);
+$("fsBtn").onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
+document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){
+ document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on");});
+ document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("on");});
+ t.classList.add("on");$(t.dataset.panel).classList.add("on");};});
+
+/* ===== 點名 / 抽籤 / 分組 / 比分 ===== */
+function renderRoll(){var a=absentSet(),box=$("rollSeats");box.innerHTML="";
+ for(var i=1;i<=size();i++)(function(n){var d=document.createElement("div");
+  d.className="seat"+(a.has(n)?" absent":"");d.textContent=n;
+  d.onclick=function(){act(function(s){var cur=new Set(s.absent[aKey()]||[]);cur.has(n)?cur.delete(n):cur.add(n);s.absent[aKey()]=Array.from(cur);});};
+  box.appendChild(d);})(i);
+ $("statPresent").textContent="出席 "+(size()-a.size);
+ $("statAbsent").textContent="請假 "+a.size+(a.size?"（"+Array.from(a).sort(function(x,y){return x-y;}).join("、")+"）":"");
+ $("sizeInput").value=size();$("demoNote").style.display=S.cls==="示範班"?"":"none";}
+$("sizeInput").onchange=function(e){var v=Math.max(1,Math.min(45,parseInt(e.target.value,10)||28));act(function(s){s.sizes[s.cls]=v;});};
+$("clearAbsent").onclick=function(){act(function(s){s.absent[aKey()]=[];});};
+function drawSeat(){var pool=present();if(S.noRepeat)pool=pool.filter(function(n){return S.picked.indexOf(n)<0;});
+ return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;}
+var drawTimer=null,lastDraw="？";
+function doDraw(el){var pool=present();if(!pool.length){el.textContent="—";return;}
+ clearInterval(drawTimer);var n=0;
+ drawTimer=setInterval(function(){el.textContent=pool[Math.floor(Math.random()*pool.length)];
+  if(++n>14){clearInterval(drawTimer);var v=drawSeat();
+   if(v===null){el.textContent="抽完";lastDraw="抽完";}
+   else{el.textContent=v;lastDraw=v;act(function(s){s.picked.push(v);});}}},70);}
+function renderDraw(){$("drawHistory").textContent=S.picked.length?"本輪已抽："+S.picked.join("、"):"本輪還沒抽";
+ $("noRepeatBtn").textContent="不重複："+(S.noRepeat?"開":"關");
+ var h=$("wDrawHint");if(h)h.textContent=S.cls+"・出席 "+present().length+" 人，請假自動跳過";
+ var b=$("wDrawBig");if(b&&lastDraw!=="？")b.textContent=lastDraw;
+ $("remoteBig").textContent=lastDraw;$("remoteHint").textContent=S.cls+"・出席 "+present().length+" 人";}
+$("drawBtn").onclick=function(){doDraw($("drawBig"));};
+$("noRepeatBtn").onclick=function(){act(function(s){s.noRepeat=!s.noRepeat;});};
+$("drawReset").onclick=function(){lastDraw="？";$("drawBig").textContent="？";act(function(s){s.picked=[];});};
+document.querySelectorAll("[data-groups]").forEach(function(b){b.onclick=function(){
+ var pool=shuffle(present()),k=+b.dataset.groups,gs=[];for(var i=0;i<k;i++)gs.push([]);
+ pool.forEach(function(n,i){gs[i%k].push(n);});var box=$("groups");box.innerHTML="";
+ gs.forEach(function(g,i){var d=document.createElement("div");d.className="group g"+(i%6);
+  d.innerHTML="<h3>第 "+(i+1)+" 組（"+g.length+" 人）</h3><div>"+g.sort(function(x,y){return x-y;}).join("、")+"</div>";box.appendChild(d);});};});
+function scoreHTML(){return["red","blue"].map(function(t){
+ return"<div class='team "+t+"'><h3>"+(t==="red"?"🔴 紅隊":"🔵 藍隊")+"</h3><div class='pts'>"+S.scores[t]+"</div>"+
+ "<div class='row' style='justify-content:center'><button data-score='"+t+"|1'>＋1</button><button data-score='"+t+"|-1'>－1</button></div></div>";}).join("");}
+function renderScores(){$("scoreMain").innerHTML=scoreHTML();var w=$("wScoreBody");if(w)w.innerHTML="<div class='score'>"+scoreHTML()+"</div>";
+ document.querySelectorAll("[data-score]").forEach(function(b){b.onclick=function(){var p=b.dataset.score.split("|");
+  act(function(s){s.scores[p[0]]=Math.max(0,s.scores[p[0]]+(+p[1]));});};});}
+$("scoreReset").onclick=function(){act(function(s){s.scores={red:0,blue:0};});};
+
+/* ===== 計時 / 音量（本機） ===== */
+var timerLeft=0,timerInt=null;
+function fmt(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+function renderTimer(){var el=$("wTimerBig");if(el){el.textContent=fmt(timerLeft);el.className="big"+(timerLeft<=5&&timerLeft>0?" warn":"");}}
+function toggleTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;return;}if(timerLeft<=0)return;
+ timerInt=setInterval(function(){timerLeft--;renderTimer();if(timerLeft<=5&&timerLeft>0)beep(880,120);
+  if(timerLeft<=0){clearInterval(timerInt);timerInt=null;beep(1320,700);}},1000);}
+var micStream=null,micInt=null;
+function toggleMic(btn){var bar=$("wMeterBar"),label=$("wMeterLabel");
+ if(micStream){micStream.getTracks().forEach(function(t){t.stop();});micStream=null;clearInterval(micInt);bar.style.width="0";label.textContent="已停止";btn.textContent="🎤 開始量音量";return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){label.textContent="不支援麥克風";return;}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){micStream=stream;btn.textContent="⏹ 停止";
+  var ctx=new(window.AudioContext||window.webkitAudioContext)(),src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();
+  an.fftSize=512;src.connect(an);var data=new Uint8Array(an.frequencyBinCount);
+  micInt=setInterval(function(){an.getByteTimeDomainData(data);var sum=0;
+   for(var i=0;i<data.length;i++){var v=(data[i]-128)/128;sum+=v*v;}
+   var pct=Math.min(100,Math.round(Math.sqrt(sum/data.length)*320));
+   bar.style.width=pct+"%";bar.className=pct>65?"loud":"";
+   label.textContent=pct>65?"🔴 太吵了":pct>35?"🟡 適中":"🟢 安靜";},120);
+ }).catch(function(){label.textContent="麥克風未授權";});}
+
+/* ===== Widget 註冊表 ===== */
+var REGISTRY={};
+function registerWidget(def){REGISTRY[def.id]=def;}
+registerWidget({id:"timer",title:"⏱ 計時器",x:24,y:24,html:function(){return"<div class='big' id='wTimerBig'>0:00</div><div class='row' style='justify-content:center'><button data-t='30'>30秒</button><button data-t='60'>1分</button><button data-t='180'>3分</button><button data-t='300'>5分</button></div><div class='row' style='justify-content:center'><button class='btn-main' id='wTimerGo'>開始／暫停</button></div>";},
+ wire:function(){document.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){timerLeft=+b.dataset.t;renderTimer();};});$("wTimerGo").onclick=toggleTimer;renderTimer();}});
+registerWidget({id:"draw",title:"🎲 抽座號",x:330,y:24,html:function(){return"<div class='big' id='wDrawBig'>"+lastDraw+"</div><div class='history' id='wDrawHint'></div><div class='row' style='justify-content:center'><button class='btn-main' id='wDrawBtn'>抽一個</button></div>";},
+ wire:function(){$("wDrawBtn").onclick=function(){doDraw($("wDrawBig"));};}});
+registerWidget({id:"score",title:"🏆 紅藍比分",x:636,y:24,html:function(){return"<div id='wScoreBody'></div>";},wire:function(){}});
+registerWidget({id:"vote",title:"🗳️ 即時投票",x:24,y:360,html:function(){return"<div id='wVote'></div><div class='row' style='justify-content:center'><button id='wVoteReset'>投票歸零</button></div>";},
+ wire:function(){renderVote();$("wVoteReset").onclick=function(){act(function(s){s.vote.counts=s.vote.counts.map(function(){return 0;});});};}});
+registerWidget({id:"traffic",title:"🚦 交通號誌",x:330,y:360,html:function(){return"<div class='lights' id='wLights'></div><p class='hint' id='wTrafficLabel' style='text-align:center'></p><div class='row' style='justify-content:center'><button data-light='red'>🔴 停</button><button data-light='yellow'>🟡 準備</button><button data-light='green'>🟢 開始</button></div>";},
+ wire:function(){document.querySelectorAll("[data-light]").forEach(function(b){b.onclick=function(){act(function(s){s.traffic=b.dataset.light;});};});renderTraffic();}});
+registerWidget({id:"jar",title:"⭐ 集點罐",x:636,y:360,html:function(){return"<div class='jar' id='wJarStars'></div><p class='hint' id='wJarLabel' style='text-align:center'></p><div class='bar'><div id='wJarBar'></div></div><div class='row' style='justify-content:center'><button class='btn-amber' id='wJarAdd'>⭐ 全班 +1</button><button id='wJarReset'>歸零</button></div>";},
+ wire:function(){$("wJarAdd").onclick=function(){act(function(s){s.jar.stars++;});};
+  $("wJarReset").onclick=function(){act(function(s){s.jar.stars=0;});};renderJar();}});
+registerWidget({id:"volume",title:"🔊 音量提示",x:24,y:600,html:function(){return"<div class='meter'><div id='wMeterBar'></div></div><p class='hint' id='wMeterLabel' style='text-align:center'>本機運算、不上傳錄音</p><div class='row' style='justify-content:center'><button id='wMicBtn'>🎤 開始量音量</button></div>";},
+ wire:function(){var b=$("wMicBtn");b.onclick=function(){toggleMic(b);};}});
+registerWidget({id:"note",title:"📌 便利貼",x:330,y:600,html:function(){return"<textarea id='wNote'></textarea>";},
+ wire:function(){var n=$("wNote");n.value=S.note;n.oninput=function(){S.note=n.value;save();};}});
+registerWidget({id:"magic",title:"🪄 魔法學院",x:636,y:600,html:function(){return"<a class='magic' href='https://jeatpei.github.io/pe-magic-academy/' target='_blank' rel='noopener'>🏰 進入魔法學院<br><small>體育 120 題・QR 登入</small></a>";},wire:function(){}});
+registerWidget({id:"room",title:"📱 搶答房號",x:636,y:24,html:function(){return"<canvas id='qrCanvas' width='140' height='140' style='display:block;margin:0 auto'></canvas><p class='hint' style='text-align:center'>房號 <b id='wRoom'></b><br>QR 為佔位圖、掃不了<br>學生用入口連結＋房號加入</p>";},
+ wire:function(){$("wRoom").textContent=S.room;drawQR();}});
+function renderVote(){var box=$("wVote");if(!box)return;var total=S.vote.counts.reduce(function(a,b){return a+b;},0);
+ box.innerHTML=S.vote.opts.map(function(o,i){var pct=total?Math.round(S.vote.counts[i]/total*100):0;
+  return"<div class='vote-opt'><button data-vote='"+i+"'>"+o+"</button><b>"+S.vote.counts[i]+"（"+pct+"%）</b></div><div class='bar'><div style='width:"+pct+"%'></div></div>";}).join("");
+ box.querySelectorAll("[data-vote]").forEach(function(b){b.onclick=function(){act(function(s){s.vote.counts[+b.dataset.vote]++;});};});}
+function renderTraffic(){var box=$("wLights");if(!box)return;
+ box.innerHTML=["red","yellow","green"].map(function(c){return"<div class='light"+(S.traffic===c?" on":"")+"' style='background:"+c+";color:"+c+"'></div>";}).join("");
+ $("wTrafficLabel").textContent={red:"停下來看老師",yellow:"準備好",green:"可以開始"}[S.traffic];}
+function renderJar(){var el=$("wJarStars");if(!el)return;
+ el.textContent="⭐".repeat(Math.min(S.jar.stars,30))||"☆";
+ $("wJarLabel").textContent="全班集點 "+S.jar.stars+" / "+S.jar.goal+(S.jar.stars>=S.jar.goal?" 🎉 達標！":"");
+ $("wJarBar").style.width=Math.min(100,S.jar.stars/S.jar.goal*100)+"%";}
+function drawQR(){var c=$("qrCanvas");if(!c)return;var ctx=c.getContext("2d"),n=21,cell=c.width/n,seed=42;
+ function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#24352a";
+ for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(rnd()>.52)ctx.fillRect(x*cell,y*cell,cell,cell);
+ [[0,0],[n-7,0],[0,n-7]].forEach(function(p){ctx.fillStyle="#24352a";ctx.fillRect(p[0]*cell,p[1]*cell,7*cell,7*cell);
+  ctx.fillStyle="#fff";ctx.fillRect((p[0]+1)*cell,(p[1]+1)*cell,5*cell,5*cell);
+  ctx.fillStyle="#24352a";ctx.fillRect((p[0]+2)*cell,(p[1]+2)*cell,3*cell,3*cell);});}
+
+/* ===== 黑板：拖曳夾制 / undo / 範本快照 ===== */
+var undoStack=[];
+function snapshot(){return JSON.stringify({layout:S.layout,hidden:S.hidden});}
+function pushUndo(){undoStack.push(snapshot());if(undoStack.length>30)undoStack.shift();}
+var TEMPLATES={
+ "📚 上課":{show:["timer","draw","note","traffic"],pos:{timer:[24,24],draw:[330,24],note:[636,24],traffic:[330,360]}},
+ "🏆 競賽":{show:["score","timer","draw","jar"],pos:{score:[24,24],timer:[330,24],draw:[636,24],jar:[330,380]}},
+ "🤫 安靜":{show:["volume","timer","jar","note"],pos:{volume:[24,24],timer:[330,24],jar:[636,24],note:[330,380]}},
+ "🙋 搶答":{show:["room","magic","score","vote"],pos:{room:[24,24],magic:[330,24],score:[636,24],vote:[330,380]}}};
+function buildTemplates(){var box=$("templateTools");box.innerHTML="<span class='pill'>範本</span>";
+ Object.keys(TEMPLATES).forEach(function(name){var b=document.createElement("button");b.textContent=name;
+  b.onclick=function(){pushUndo();var t=TEMPLATES[name];
+   act(function(s){s.hidden={};Object.keys(REGISTRY).forEach(function(id){if(t.show.indexOf(id)<0)s.hidden[id]=true;});
+    t.show.forEach(function(id){s.layout[id]={x:t.pos[id][0],y:t.pos[id][1]};});});buildBoard();};
+  box.appendChild(b);});
+ var undo=document.createElement("button");undo.textContent="↩ 復原版面";
+ undo.onclick=function(){var prev=undoStack.pop();if(!prev)return;var o=JSON.parse(prev);
+  act(function(s){s.layout=o.layout;s.hidden=o.hidden;});buildBoard();};box.appendChild(undo);
+ var saveB=document.createElement("button");saveB.textContent="💾 存我的版面";
+ saveB.onclick=function(){try{localStorage.setItem(KEY+"-custom",snapshot());}catch(e){}saveB.textContent="✅ 已存";setTimeout(function(){saveB.textContent="💾 存我的版面";},1500);};box.appendChild(saveB);
+ var loadB=document.createElement("button");loadB.textContent="📂 我的版面";
+ loadB.onclick=function(){var raw=null;try{raw=localStorage.getItem(KEY+"-custom");}catch(e){}
+  if(!raw){loadB.textContent="還沒存過";setTimeout(function(){loadB.textContent="📂 我的版面";},1500);return;}
+  pushUndo();var o=JSON.parse(raw);act(function(s){s.layout=o.layout;s.hidden=o.hidden;});buildBoard();};box.appendChild(loadB);}
+function clampPos(board,el,x,y){return{x:Math.max(0,Math.min(Math.max(0,board.clientWidth-el.offsetWidth),x)),
+ y:Math.max(0,Math.min(Math.max(0,board.clientHeight-el.offsetHeight),y))};}
+function buildBoard(){var board=$("board"),tog=$("widgetToggles");board.innerHTML="";tog.innerHTML="";
+ Object.keys(REGISTRY).forEach(function(id){var w=REGISTRY[id];
+  var tb=document.createElement("button");tb.textContent=w.title;tb.className=S.hidden[id]?"off":"";
+  tb.onclick=function(){pushUndo();act(function(s){s.hidden[id]=!s.hidden[id];});buildBoard();};tog.appendChild(tb);
+  if(S.hidden[id])return;
+  var pos=S.layout[id]||{x:w.x,y:w.y};
+  var el=document.createElement("div");el.className="widget";el.id="widget-"+id;
+  el.style.left=pos.x+"px";el.style.top=pos.y+"px";
+  el.innerHTML="<div class='whead'><span>"+w.title+"</span><span>⠿</span></div><div class='wbody'>"+w.html()+"</div>";
+  board.appendChild(el);
+  var c=clampPos(board,el,pos.x,pos.y);el.style.left=c.x+"px";el.style.top=c.y+"px";
+  makeDraggable(el,id);});
+ Object.keys(REGISTRY).forEach(function(id){if(!S.hidden[id]&&REGISTRY[id].wire)REGISTRY[id].wire();});
+ renderScores();renderDraw();renderVote();renderTraffic();renderJar();}
+function makeDraggable(el,id){var head=el.querySelector(".whead"),board=$("board");
+ head.addEventListener("pointerdown",function(e){e.preventDefault();pushUndo();
+  try{head.setPointerCapture(e.pointerId);}catch(err){}
+  var sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;
+  function move(ev){var c=clampPos(board,el,ev.clientX-sx,ev.clientY-sy);
+   el.style.left=c.x+"px";el.style.top=c.y+"px";}
+  function up(){head.removeEventListener("pointermove",move);head.removeEventListener("pointerup",up);
+   act(function(s){s.layout[id]={x:el.offsetLeft,y:el.offsetTop};});}
+  head.addEventListener("pointermove",move);head.addEventListener("pointerup",up);});}
+
+/* ===== 搶答大廳 / 學生 / 遙控 ===== */
+function renderQuiz(){var a=absentSet(),joined=Object.keys(S.quiz.joined).length,ans=Object.keys(S.quiz.answers).length;
+ $("roomCode").textContent="房號 "+S.room;
+ $("joinedCount").textContent="已入座 "+joined+" / 出席 "+present().length+"・已作答 "+ans;
+ $("roomHint").textContent="學生開入口連結、輸入座號入座；請假座號會被擋下。QR 為佔位圖掃不了，誠實標示；跨裝置真同步下一階段。";
+ var u=new URL(location.href);u.searchParams.set("mode","student");u.searchParams.set("class",S.cls);u.searchParams.set("room",S.room);
+ $("studentLink").textContent=u.toString();
+ var box=$("quizSeats");box.innerHTML="";
+ for(var i=1;i<=size();i++){var d=document.createElement("div");
+  d.className="seat"+(a.has(i)?" absent":S.quiz.joined[i]?" joined":"");d.textContent=i;box.appendChild(d);}
+ var counts=[0,0,0,0];Object.keys(S.quiz.answers).forEach(function(k){counts[S.quiz.answers[k]]++;});
+ $("quizStats").textContent="作答分布 A "+counts[0]+"・B "+counts[1]+"・C "+counts[2]+"・D "+counts[3]+"（題目："+S.quiz.q+"）";}
+$("newRoom").onclick=function(){act(function(s){s.room=roomGen();s.quiz.joined={};s.quiz.answers={};});};
+$("quizReset").onclick=function(){act(function(s){s.quiz.joined={};s.quiz.answers={};});};
+var mySeat=null;
+function renderStudent(){$("studentHint").textContent=S.cls+"・房號 "+S.room+"・只用座號，不用姓名。";
+ $("quizQ").textContent=S.quiz.q;var box=$("quizChoices");box.innerHTML="";
+ S.quiz.choices.forEach(function(c,i){var b=document.createElement("button");
+  b.textContent="ABCD"[i]+"．"+c;
+  if(mySeat&&S.quiz.answers[mySeat]===i)b.className="sel";
+  b.onclick=function(){if(!mySeat){$("answerState").textContent="先入座再作答";return;}
+   act(function(s){s.quiz.answers[mySeat]=i;});$("answerState").textContent="✅ "+mySeat+" 號已作答 "+"ABCD"[i];};
+  box.appendChild(b);});}
+$("joinBtn").onclick=function(){var n=parseInt($("mySeat").value,10);
+ if(!n||n<1||n>size()){$("joinState").textContent="座號不正確";return;}
+ if(absentSet().has(n)){$("joinState").textContent="⛔ "+n+" 號今天請假，不能入座";mySeat=null;return;}
+ mySeat=n;act(function(s){s.quiz.joined[n]=true;});
+ $("joinState").textContent="✅ "+n+" 號入座成功";renderStudent();};
+$("remoteDraw").onclick=function(){doDraw($("remoteBig"));};
+$("remoteTimer").onclick=function(){timerLeft=60;renderTimer();toggleTimer();$("remoteHint").textContent="計時 1 分鐘已啟動（黑板小工具同步）";};
+$("remoteJar").onclick=function(){act(function(s){s.jar.stars++;});$("remoteHint").textContent="集點 "+S.jar.stars+" / "+S.jar.goal;};
+$("remoteLight").onclick=function(){var order=["green","yellow","red"];
+ act(function(s){s.traffic=order[(order.indexOf(s.traffic)+1)%3];});
+ $("remoteHint").textContent="號誌："+{red:"🔴 停",yellow:"🟡 準備",green:"🟢 開始"}[S.traffic];};
+
+/* ===== 總渲染訂閱 ===== */
+function renderAll(){renderRoll();renderDraw();renderScores();renderQuiz();renderStudent();
+ renderVote();renderTraffic();renderJar();tick();
+ var wr=$("wRoom");if(wr)wr.textContent=S.room;}
+subscribe(renderAll);
+buildTemplates();buildBoard();renderAll();save(); /* local-first：示範也落地，重新整理不消失 */
+</script></body></html>
